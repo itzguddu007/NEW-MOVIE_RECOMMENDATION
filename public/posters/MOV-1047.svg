@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.42"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b0e14" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#0b0e14" stop-opacity="0.88"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="220" fill="url(#bg)"/>
+  <polygon points="150,20 310,0 265,180 110,165" fill="#38bdf8" fill-opacity="0.18"/><line x1="20" y1="165" x2="290" y2="35" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.6"/><line x1="60" y1="185" x2="310" y2="65" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.25"/>
+  <rect width="320" height="220" fill="url(#fade)"/>
+  <text x="22" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#38bdf8">ACTION &#8226; 2018</text>
+  <text x="22" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#f8fafc">Spider-Man: Into</text><text x="22" y="176" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#f8fafc">the Spider-Verse</text>
+  <text x="22" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1">Dir. Bob Persichetti &#8226; English</text>
+</svg>

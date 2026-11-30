@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0.42"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b0e14" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#0b0e14" stop-opacity="0.88"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="220" fill="url(#bg)"/>
+  <circle cx="220" cy="92" r="68" fill="#fb7185" fill-opacity="0.22"/><circle cx="262" cy="118" r="46" fill="#f472b6" fill-opacity="0.18"/><circle cx="170" cy="70" r="24" fill="#ffffff" fill-opacity="0.1"/>
+  <rect width="320" height="220" fill="url(#fade)"/>
+  <text x="22" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#fb7185">ROMANCE &#8226; 1995</text>
+  <text x="22" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#f8fafc">Before Sunrise</text>
+  <text x="22" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1">Dir. Richard Linklater &#8226; English</text>
+</svg>

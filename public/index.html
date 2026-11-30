@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineRec — Online Movie Recommendation System</title>
+  <link rel="stylesheet" href="/styles.css?v=4" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-mark">CR</span>
+        <span class="brand-name">CineRec</span>
+      </div>
+
+      <nav class="nav-links" id="mainNav">
+        <button class="nav-btn active" data-view="discover">Home</button>
+        <button class="nav-btn" data-view="browse">Browse</button>
+        <button class="nav-btn auth-only hidden" data-view="library">My Library</button>
+        <button class="nav-btn admin-only hidden" data-view="admin">Admin</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="Switch White / Dark Mode" aria-label="Switch White / Dark Mode">
+          <span id="themeIcon" aria-hidden="true">&#9728;</span>
+        </button>
+
+        <div class="notif-wrap auth-only hidden">
+          <button class="icon-btn" id="notifBellBtn" type="button" title="Notifications" aria-label="Notifications">
+            <span aria-hidden="true">&#128276;</span>
+            <span class="badge hidden" id="notifBadge">0</span>
+          </button>
+          <div class="notif-drawer hidden" id="notifDrawer">
+            <div class="notif-header">
+              <strong>Notifications</strong>
+              <button class="link-btn" id="markAllReadBtn" type="button">Mark all read</button>
+            </div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+
+        <div id="guestActions" class="auth-actions">
+          <button class="btn btn-ghost btn-sm" id="openLoginBtn" type="button">Sign In</button>
+          <button class="btn btn-primary btn-sm" id="openRegisterBtn" type="button">Sign Up</button>
+        </div>
+
+        <div id="userActions" class="user-menu-wrap hidden">
+          <button class="user-chip" id="userMenuBtn" type="button">
+            <span class="user-avatar" id="headerUserAvatar">U</span>
+            <span class="user-name" id="headerUserName">User</span>
+          </button>
+          <div class="user-dropdown hidden" id="userDropdown">
+            <div class="user-dropdown-head">
+              <strong id="dropdownUserName">User</strong>
+              <span class="muted" id="dropdownUserRole">Member</span>
+            </div>
+            <button class="dropdown-item" id="goProfileBtn" type="button">Profile &amp; Preferences</button>
+            <button class="dropdown-item danger-text" id="logoutBtn" type="button">Log Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="view-discover" class="view active">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <h1 id="heroTitle">Find your next favorite movie.</h1>
+            <p class="hero-sub" id="heroSubtitle">Search our catalog or explore personalized picks based on what you watch and love.</p>
+          </div>
+          <div class="hero-guest-cta" id="heroGuestCta">
+            <button class="btn btn-primary" id="heroRegisterBtn" type="button">Get Started Free</button>
+          </div>
+        </div>
+
+        <form class="quick-search" id="heroSearchForm">
+          <input type="text" id="heroSearchInput" class="input" placeholder="Search for a movie, director, or actor..." />
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+      </div>
+
+      <div id="personalizedSection" class="section-block hidden">
+        <div class="section-head">
+          <h2>Recommended For You</h2>
+          <button class="link-btn" id="refreshRecsBtn" type="button">Refresh picks</button>
+        </div>
+        <div class="movie-grid" id="personalizedGrid"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Browse by Genre</h2>
+        </div>
+        <div class="chip-group genre-tabs" id="homeGenrePills"></div>
+        <div class="movie-grid" id="genreBrowseGrid" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Popular &amp; Top Rated</h2>
+          <button class="link-btn" id="browseAllFromHome" type="button">See all movies &rarr;</button>
+        </div>
+        <div class="movie-grid" id="popularGrid"></div>
+      </div>
+    </section>
+
+    <!-- BROWSE & SEARCH VIEW -->
+    <section id="view-browse" class="view">
+      <div class="section-head">
+        <div>
+          <h2>Browse Movies</h2>
+          <p class="muted" id="searchResultsMeta">Explore all movies</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="toggleFiltersBtn" type="button">Filters</button>
+      </div>
+
+      <form class="panel search-simple" id="searchForm">
+        <div class="search-main-row">
+          <input type="text" id="searchQuery" class="input" placeholder="Search by movie title, director, or cast..." />
+          <button type="submit" class="btn btn-primary">Search</button>
+          <button type="button" class="btn btn-ghost" id="resetSearchBtn">Clear</button>
+        </div>
+
+        <div class="chip-group" id="browseGenrePills"></div>
+
+        <div class="extra-filters hidden" id="extraFiltersRow">
+          <select id="searchLanguage" class="input">
+            <option value="">All Languages</option>
+          </select>
+          <select id="searchYear" class="input">
+            <option value="">All Years</option>
+          </select>
+          <select id="searchMinRating" class="input">
+            <option value="">Any Rating</option>
+            <option value="4.5">4.5+ Stars</option>
+            <option value="4.0">4.0+ Stars</option>
+            <option value="3.5">3.5+ Stars</option>
+            <option value="3.0">3.0+ Stars</option>
+          </select>
+          <select id="searchSort" class="input">
+            <option value="popular">Sort: Popular</option>
+            <option value="rating">Sort: Top Rated</option>
+            <option value="year">Sort: Newest</option>
+            <option value="name">Sort: A to Z</option>
+          </select>
+        </div>
+      </form>
+
+      <div class="movie-grid" id="browseGrid"></div>
+    </section>
+
+    <!-- MY LIBRARY VIEW (Watchlist + Viewing History) -->
+    <section id="view-library" class="view">
+      <div class="section-head">
+        <div>
+          <h2>My Library</h2>
+          <p class="muted">Movies you saved to watch later and movies you have watched</p>
+        </div>
+        <div class="tab-pills" id="librarySubTabs">
+          <button class="pill-btn active" data-libtab="watchlist" type="button">Watchlist</button>
+          <button class="pill-btn" data-libtab="history" type="button">Watched History</button>
+        </div>
+      </div>
+
+      <div id="libtab-watchlist" class="lib-panel">
+        <div class="movie-grid" id="watchlistGrid"></div>
+        <div class="section-block" id="wlSubRecWrap">
+          <div class="section-head">
+            <h3>Recommended From Your Watchlist</h3>
+          </div>
+          <div class="movie-grid" id="wlSubRecGrid"></div>
+        </div>
+      </div>
+
+      <div id="libtab-history" class="lib-panel hidden">
+        <div class="toolbar-row">
+          <button class="btn btn-danger btn-sm" id="clearAllHistoryBtn" type="button">Clear All History</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+        <div class="section-block" id="histSubRecWrap">
+          <div class="section-head">
+            <h3>More Like What You Watched</h3>
+          </div>
+          <div class="movie-grid" id="histSubRecGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE & PREFERENCES VIEW -->
+    <section id="view-profile" class="view">
+      <div class="section-head">
+        <div>
+          <h2>Profile &amp; Preferences</h2>
+          <p class="muted">Update your account details, favorite genres, and alerts</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <form class="panel form-stack" id="profileForm">
+          <h3>Your Profile</h3>
+          <label class="field">
+            <span>Full Name</span>
+            <input type="text" id="profName" class="input" required />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="profEmail" class="input" disabled />
+          </label>
+          <label class="field">
+            <span>Date of Birth</span>
+            <input type="date" id="profDob" class="input" required />
+          </label>
+
+          <div class="field">
+            <span>Favorite Genres</span>
+            <div class="chip-group" id="profGenresGroup"></div>
+          </div>
+
+          <div class="field">
+            <span>Preferred Languages</span>
+            <div class="chip-group" id="profLanguagesGroup"></div>
+          </div>
+
+          <div class="field">
+            <span>Notifications</span>
+            <label class="check-row">
+              <input type="checkbox" id="profNewMovieAlerts" />
+              <span>Alert me when matching new movies are added</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="profRecAlerts" />
+              <span>Alert me about new personalized picks</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+
+        <form class="panel form-stack" id="changePasswordForm">
+          <h3>Change Password</h3>
+          <label class="field">
+            <span>Current Password</span>
+            <input type="password" id="currPwd" class="input" required />
+          </label>
+          <label class="field">
+            <span>New Password (min 6 characters)</span>
+            <input type="password" id="newPwd" class="input" minlength="6" required />
+          </label>
+          <label class="field">
+            <span>Confirm New Password</span>
+            <input type="password" id="confirmNewPwd" class="input" minlength="6" required />
+          </label>
+          <button type="submit" class="btn btn-ghost">Update Password</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ADMIN CONSOLE VIEW -->
+    <section id="view-admin" class="view">
+      <div class="section-head">
+        <div>
+          <h2>Admin Dashboard</h2>
+          <p class="muted">Manage movies, users, reviews, and view reports</p>
+        </div>
+        <div class="tab-pills" id="adminSubTabs">
+          <button class="pill-btn active" data-admintab="reports" type="button">Reports</button>
+          <button class="pill-btn" data-admintab="movies" type="button">Movies</button>
+          <button class="pill-btn" data-admintab="users" type="button">Users</button>
+          <button class="pill-btn" data-admintab="reviews" type="button">Reviews</button>
+        </div>
+      </div>
+
+      <div id="admintab-reports" class="admin-panel active">
+        <div class="toolbar-row">
+          <button class="btn btn-primary btn-sm" id="refreshReportsBtn" type="button">Refresh Report</button>
+          <button class="btn btn-ghost btn-sm" id="exportReportJsonBtn" type="button">Download JSON</button>
+        </div>
+        <div class="kpi-grid" id="adminKpiGrid"></div>
+        <div class="two-col">
+          <div class="panel">
+            <h3>Most Watched Movies</h3>
+            <div id="reportMostWatched"></div>
+          </div>
+          <div class="panel">
+            <h3>Highest-Rated Movies</h3>
+            <div id="reportHighestRated"></div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <h3>Most Popular Genres</h3>
+            <div id="reportPopularGenres"></div>
+          </div>
+          <div class="panel">
+            <h3>User Activity Summary</h3>
+            <div id="reportUserActivity"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="admintab-movies" class="admin-panel hidden">
+        <div class="toolbar-row">
+          <button class="btn btn-primary" id="openAddMovieBtn" type="button">+ Add Movie</button>
+        </div>
+        <div class="panel table-wrap">
+          <table class="data-table" id="adminMoviesTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Genre</th>
+                <th>Language</th>
+                <th>Year</th>
+                <th>Rating</th>
+                <th>Watches</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admintab-users" class="admin-panel hidden">
+        <div class="panel table-wrap">
+          <table class="data-table" id="adminUsersTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Genres</th>
+                <th>Activity</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admintab-reviews" class="admin-panel hidden">
+        <div class="toolbar-row">
+          <label class="check-row">
+            <input type="checkbox" id="filterReportedOnly" />
+            <span>Reported reviews only</span>
+          </label>
+        </div>
+        <div class="panel table-wrap">
+          <table class="data-table" id="adminReviewsTable">
+            <thead>
+              <tr>
+                <th>Movie</th>
+                <th>User</th>
+                <th>Rating</th>
+                <th>Review</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOVIE DETAILS MODAL -->
+  <div class="modal hidden" id="movieModal">
+    <div class="modal-backdrop" data-close="movieModal"></div>
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close" data-close="movieModal" type="button">&times;</button>
+      <div id="movieModalBody"></div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal hidden" id="authModal">
+    <div class="modal-backdrop" data-close="authModal"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" data-close="authModal" type="button">&times;</button>
+      <div class="auth-tabs" id="authModeTabs">
+        <button class="auth-tab active" data-authmode="login" type="button">Sign In</button>
+        <button class="auth-tab" data-authmode="register" type="button">Sign Up</button>
+        <button class="auth-tab" data-authmode="admin" type="button">Admin</button>
+        <button class="auth-tab" data-authmode="reset" type="button">Reset Password</button>
+      </div>
+      <div id="authModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN MOVIE FORM MODAL -->
+  <div class="modal hidden" id="adminMovieModal">
+    <div class="modal-backdrop" data-close="adminMovieModal"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" data-close="adminMovieModal" type="button">&times;</button>
+      <h3 id="adminMovieModalTitle">Add Movie</h3>
+      <form id="adminMovieForm" class="form-stack">
+        <input type="hidden" id="amId" />
+        <label class="field">
+          <span>Movie Title</span>
+          <input type="text" id="amName" class="input" required />
+        </label>
+        <div class="two-col">
+          <label class="field">
+            <span>Genre</span>
+            <select id="amGenre" class="input" required>
+              <option>Action</option>
+              <option>Comedy</option>
+              <option>Drama</option>
+              <option>Horror</option>
+              <option>Romance</option>
+              <option>Thriller</option>
+              <option>Sci-Fi</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Language</span>
+            <input type="text" id="amLanguage" class="input" value="English" required />
+          </label>
+        </div>
+        <div class="three-col">
+          <label class="field">
+            <span>Year</span>
+            <input type="number" id="amYear" class="input" min="1920" max="2035" value="2025" required />
+          </label>
+          <label class="field">
+            <span>Rating (1–5)</span>
+            <input type="number" id="amRating" class="input" min="1" max="5" step="0.1" value="4.2" required />
+          </label>
+          <label class="field">
+            <span>Minutes</span>
+            <input type="number" id="amDuration" class="input" min="20" max="400" value="128" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>Director</span>
+          <input type="text" id="amDirector" class="input" required />
+        </label>
+        <label class="field">
+          <span>Cast (comma separated)</span>
+          <input type="text" id="amCast" class="input" required />
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <textarea id="amDescription" class="input" rows="3" required></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary">Save Movie</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/app.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+MovieRecServer.exe
+*.tmp
+data/*.tmp
+.DS_Store
+Thumbs.db
