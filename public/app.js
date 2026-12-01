@@ -8,7 +8,7 @@
     token: localStorage.getItem("cinerec_token") || "",
     theme: localStorage.getItem("cinerec_theme") || "dark",
     user: null,
-    meta: { genres: GENRES, languages: LANGUAGES, years: [] },
+    meta: { genres: GENRES, languages: LANGUAGES, years: [], decades: [], duplicateTitles: [] },
     currentView: "discover",
     currentLibTab: "watchlist",
     currentAdminTab: "reports",
@@ -16,7 +16,8 @@
     browseGenre: "",
     lastReport: null,
     activeMovieId: null,
-    selectedRating: 5
+    selectedRating: 5,
+    lastFocusedEl: null
   };
 
   function $(id) { return document.getElementById(id); }
@@ -89,24 +90,76 @@
     return "linear-gradient(135deg, " + esc(color) + "44, var(--poster-end) 85%)";
   }
 
+  function buildPosterFallback(movie) {
+    return (
+      '<div class="poster-fallback" aria-hidden="true">' +
+        '<span>' + esc(movie.Name) + '</span>' +
+        '<span class="muted">' + esc(movie.Genre) + ' &bull; ' + esc(movie.Year) + '</span>' +
+      '</div>'
+    );
+  }
+
+  function makeCardAccessible(el, label, onActivate) {
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-label", label);
+    el.addEventListener("click", onActivate);
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onActivate();
+      }
+    });
+  }
+
+  function similarityPercentFromEntry(entry) {
+    if (typeof entry.SimilarityPercent === "number") return Math.max(0, entry.SimilarityPercent);
+    if (typeof entry.CosineSimilarity === "number") return Math.max(0, Math.round(entry.CosineSimilarity * 100));
+    return null;
+  }
+
+  function buildRecDetailHtml(entry) {
+    var pct = similarityPercentFromEntry(entry);
+    var reasons = entry.Reasons || [];
+    var parts = [];
+    if (pct !== null || entry.SparseText) {
+      parts.push(
+        '<div class="similarity-row">' +
+          (pct !== null ? '<span class="similarity-pill" title="' + esc(entry.ScoreNote || "Based on TF-IDF text similarity, not predicted enjoyment.") + '">Match: ' + pct + '%</span>' : '') +
+          (entry.SparseText ? '<span class="sparse-badge">Limited text</span>' : '') +
+        '</div>'
+      );
+    }
+    if (reasons.length) {
+      parts.push(
+        '<ul class="reason-list">' +
+          reasons.slice(0, 3).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") +
+        '</ul>'
+      );
+    }
+    return parts.join("");
+  }
+
   function renderMovieCard(movie, hintText, extraHtml) {
     var card = document.createElement("div");
     card.className = "movie-card";
     var posterSrc = movie.PosterURL || ("/posters/" + esc(movie.Movie_ID) + ".svg");
+    var durText = movie.DurationMinutes ? " &bull; " + esc(movie.DurationMinutes) + "m" : "";
     card.innerHTML =
       '<div class="poster-band" style="background:' + posterGradient(movie.AccentColor) + '">' +
-        '<img src="' + esc(posterSrc) + '" alt="' + esc(movie.Name) + ' poster" class="poster-img" loading="lazy" referrerpolicy="no-referrer" data-mid="' + esc(movie.Movie_ID) + '" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'/posters/\'+this.dataset.mid+\'.svg\';}else{this.style.display=\'none\';}" />' +
+        buildPosterFallback(movie) +
+        '<img src="' + esc(posterSrc) + '" alt="' + esc(movie.Name) + ' (' + esc(movie.Year) + ') poster" class="poster-img" loading="lazy" referrerpolicy="no-referrer" data-mid="' + esc(movie.Movie_ID) + '" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'/posters/\'+this.dataset.mid+\'.svg\';}else{this.style.display=\'none\';}" />' +
         '<span class="genre-tag">' + esc(movie.Genre) + '</span>' +
         '<span class="rating-pill">&#9733; ' + Number(movie.Rating || 0).toFixed(1) + '</span>' +
       '</div>' +
       '<div class="movie-card-body">' +
         '<h3 class="movie-title">' + esc(movie.Name) + '</h3>' +
-        '<div class="movie-meta">' + esc(movie.Year) + ' &bull; ' + esc(movie.Language) + '</div>' +
+        '<div class="movie-meta">' + esc(movie.Year) + ' &bull; ' + esc(movie.Language) + durText + '</div>' +
         (hintText ? '<div class="movie-hint">' + esc(hintText) + '</div>' : '') +
         (extraHtml || '') +
       '</div>';
 
-    card.addEventListener("click", function () {
+    makeCardAccessible(card, "Open details for " + movie.Name + " (" + movie.Year + ")", function () {
       openMovieModal(movie.Movie_ID);
     });
     return card;
@@ -123,8 +176,8 @@
     list.forEach(function (entry) {
       var movie = isRecItem ? entry.Movie : entry;
       if (!movie) return;
-      var hint = isRecItem && entry.Reasons && entry.Reasons.length ? entry.Reasons[0] : "";
-      el.appendChild(renderMovieCard(movie, hint));
+      var recHtml = isRecItem ? buildRecDetailHtml(entry) : "";
+      el.appendChild(renderMovieCard(movie, "", recHtml));
     });
   }
 
@@ -139,6 +192,10 @@
     });
     document.querySelectorAll(".admin-only").forEach(function (el) {
       el.classList.toggle("hidden", !isAdmin);
+    });
+    document.querySelectorAll(".non-admin-only").forEach(function (el) {
+      var needsAuth = el.classList.contains("auth-only");
+      el.classList.toggle("hidden", isAdmin || state.currentView === "admin" || (needsAuth && !isLogged));
     });
 
     $("guestActions").classList.toggle("hidden", isLogged);
@@ -166,6 +223,10 @@
   }
 
   function switchView(viewName) {
+    var isAdmin = !!(state.user && state.user.Role === "Admin");
+    if (isAdmin && (viewName === "discover" || viewName === "browse" || viewName === "library")) {
+      viewName = "admin";
+    }
     state.currentView = viewName;
     $("userDropdown").classList.add("hidden");
     document.querySelectorAll(".view").forEach(function (v) {
@@ -173,6 +234,10 @@
     });
     document.querySelectorAll(".nav-btn").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-view") === viewName);
+    });
+    document.querySelectorAll(".non-admin-only").forEach(function (el) {
+      var needsAuth = el.classList.contains("auth-only");
+      el.classList.toggle("hidden", isAdmin || viewName === "admin" || (needsAuth && !state.user));
     });
 
     if (viewName === "discover") loadDiscover();
@@ -182,8 +247,32 @@
     else if (viewName === "admin") loadAdminTab(state.currentAdminTab);
   }
 
-  function openModal(id) { $(id).classList.remove("hidden"); }
-  function closeModal(id) { $(id).classList.add("hidden"); }
+  function openModal(id) {
+    state.lastFocusedEl = document.activeElement;
+    var modal = $(id);
+    modal.classList.remove("hidden");
+    var closeBtn = modal.querySelector(".modal-close");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeModal(id) {
+    var modal = $(id);
+    if (modal.classList.contains("hidden")) return;
+    modal.classList.add("hidden");
+    if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
+      try { state.lastFocusedEl.focus(); } catch (e) {}
+    }
+    state.lastFocusedEl = null;
+  }
+
+  function closeTopOpenModal() {
+    ["adminMovieModal", "authModal", "movieModal"].forEach(function (id) {
+      var el = $(id);
+      if (el && !el.classList.contains("hidden")) {
+        closeModal(id);
+      }
+    });
+  }
 
   // ==================== HOME / DISCOVER ====================
 
@@ -195,6 +284,7 @@
       var chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip" + (state.homeGenre === g ? " selected" : "");
+      chip.setAttribute("aria-pressed", state.homeGenre === g ? "true" : "false");
       chip.textContent = g || "All";
       chip.addEventListener("click", function () {
         state.homeGenre = g;
@@ -224,7 +314,14 @@
 
     api("/api/recommendations").then(function (bundle) {
       $("personalizedSection").classList.remove("hidden");
-      renderGridMovies("personalizedGrid", bundle.Personalized, true, "Watch or rate a movie to get personalized picks.", 8);
+      var fb = (bundle.PipelineTrace && bundle.PipelineTrace.FeedbackSummary) || null;
+      if (fb && $("personalizedFeedbackNote")) {
+        $("personalizedFeedbackNote").textContent =
+          "Personalized using " + fb.Likes + " like(s), " + fb.Dislikes + " dislike(s), " +
+          fb.Watchlist + " watchlist item(s), " + fb.Watched + " watched movie(s), and " +
+          fb.RecentSearches + " recent search(es). Match % reflects text & metadata similarity, not predicted enjoyment.";
+      }
+      renderGridMovies("personalizedGrid", bundle.Personalized, true, "Watch, like, or save a movie to get personalized picks.", 8);
       loadNotifications();
     }).catch(function (err) { toast(err.message, true); });
   }
@@ -235,12 +332,14 @@
     return api("/api/movies/genres").then(function (meta) {
       state.meta = meta;
       fillSelect("searchLanguage", "All Languages", meta.languages || LANGUAGES);
+      fillSelect("searchDecade", "All Decades", meta.decades || ["2020s", "2010s", "2000s", "1990s", "Classic (<1990)"]);
       fillSelect("searchYear", "All Years", meta.years || []);
     });
   }
 
   function fillSelect(id, defaultLabel, values) {
     var sel = $(id);
+    if (!sel) return;
     var prev = sel.value;
     sel.innerHTML = '<option value="">' + esc(defaultLabel) + '</option>';
     values.forEach(function (v) {
@@ -259,6 +358,7 @@
       var chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip" + (state.browseGenre === g ? " selected" : "");
+      chip.setAttribute("aria-pressed", state.browseGenre === g ? "true" : "false");
       chip.textContent = g || "All Genres";
       chip.addEventListener("click", function () {
         state.browseGenre = g;
@@ -269,26 +369,57 @@
     });
   }
 
+  function resetAllBrowseFilters() {
+    $("searchQuery").value = "";
+    state.browseGenre = "";
+    $("searchLanguage").value = "";
+    $("searchDecade").value = "";
+    $("searchYear").value = "";
+    $("searchDuration").value = "";
+    $("searchMinRating").value = "";
+    $("searchSort").value = "popular";
+    if ($("searchHideWatched")) $("searchHideWatched").checked = false;
+    runSearch();
+  }
+
   function runSearch() {
     renderBrowseGenrePills();
     var params = [];
     var q = $("searchQuery").value.trim();
     var g = state.browseGenre;
     var l = $("searchLanguage").value;
+    var d = $("searchDecade") ? $("searchDecade").value : "";
     var y = $("searchYear").value;
+    var dur = $("searchDuration") ? $("searchDuration").value : "";
     var r = $("searchMinRating").value;
     var s = $("searchSort").value;
+    var hw = $("searchHideWatched") && $("searchHideWatched").checked && !!state.user;
 
     if (q) params.push("q=" + encodeURIComponent(q));
     if (g) params.push("genre=" + encodeURIComponent(g));
     if (l) params.push("language=" + encodeURIComponent(l));
+    if (d) params.push("decade=" + encodeURIComponent(d));
     if (y) params.push("year=" + encodeURIComponent(y));
+    if (dur) params.push("duration=" + encodeURIComponent(dur));
     if (r) params.push("minRating=" + encodeURIComponent(r));
+    if (hw) params.push("hideWatched=true");
     if (s) params.push("sort=" + encodeURIComponent(s));
 
     var url = "/api/movies" + (params.length ? "?" + params.join("&") : "");
     api(url).then(function (movies) {
-      $("searchResultsMeta").textContent = movies.length + " movie" + (movies.length === 1 ? "" : "s") + " found";
+      var hasActiveFilter = !!(q || g || l || d || y || dur || r || hw);
+      $("searchResultsMeta").textContent = movies.length + " movie" + (movies.length === 1 ? "" : "s") + " found" +
+        (!hasActiveFilter ? " (showing full catalog — add a query or filter to narrow down)" : "");
+      if (!movies.length) {
+        var grid = $("browseGrid");
+        grid.innerHTML =
+          '<div class="empty-state">' +
+            '<p style="margin:0 0 10px;">No movies matched your search or active filters.</p>' +
+            '<button class="btn btn-primary btn-sm" id="emptyResetBtn" type="button">Clear all filters</button>' +
+          '</div>';
+        $("emptyResetBtn").addEventListener("click", resetAllBrowseFilters);
+        return;
+      }
       renderGridMovies("browseGrid", movies, false, "No movies matched your search.");
     }).catch(function (err) { toast(err.message, true); });
   }
@@ -350,42 +481,57 @@
       '</div>';
     }).join("") : '<p class="muted">No reviews yet.</p>';
 
-    var similarHtml = similar.length ? similar.slice(0, 3).map(function (item) {
+    var similarHtml = similar.length ? similar.slice(0, 6).map(function (item) {
       var sm = item.Movie;
       var smPoster = sm.PosterURL || ("/posters/" + esc(sm.Movie_ID) + ".svg");
       return '<div class="movie-card similar-pick" data-movieid="' + esc(sm.Movie_ID) + '">' +
         '<div class="poster-band" style="height:150px;background:' + posterGradient(sm.AccentColor) + '">' +
-          '<img src="' + esc(smPoster) + '" alt="' + esc(sm.Name) + ' poster" class="poster-img" loading="lazy" referrerpolicy="no-referrer" data-mid="' + esc(sm.Movie_ID) + '" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'/posters/\'+this.dataset.mid+\'.svg\';}else{this.style.display=\'none\';}" />' +
+          buildPosterFallback(sm) +
+          '<img src="' + esc(smPoster) + '" alt="' + esc(sm.Name) + ' (' + esc(sm.Year) + ') poster" class="poster-img" loading="lazy" referrerpolicy="no-referrer" data-mid="' + esc(sm.Movie_ID) + '" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'/posters/\'+this.dataset.mid+\'.svg\';}else{this.style.display=\'none\';}" />' +
           '<span class="genre-tag">' + esc(sm.Genre) + '</span>' +
           '<span class="rating-pill">&#9733; ' + Number(sm.Rating).toFixed(1) + '</span>' +
         '</div>' +
         '<div class="movie-card-body">' +
           '<h4 class="movie-title">' + esc(sm.Name) + '</h4>' +
           '<div class="movie-meta">' + esc(sm.Year) + ' &bull; ' + esc(sm.Language) + '</div>' +
+          buildRecDetailHtml(item) +
         '</div>' +
       '</div>';
     }).join("") : '<p class="muted">No similar movies found.</p>';
 
+    var dupNotice = (data.duplicateTitleCount && data.duplicateTitleCount > 1)
+      ? '<span class="sparse-badge">' + esc(data.duplicateTitleCount) + ' releases share this title &bull; ' + esc(m.Year) + ' edition</span> '
+      : '';
+    var sparseNotice = (!m.Description && !m.Keywords)
+      ? '<div class="muted" style="margin-top:6px;"><em>Limited plot/keyword text available for this title; similarity relies primarily on genre, director, and rating.</em></div>'
+      : '';
+
     var detailPoster = m.PosterURL || ("/posters/" + esc(m.Movie_ID) + ".svg");
     $("movieModalBody").innerHTML =
       '<div class="detail-hero" style="background:' + posterGradient(m.AccentColor) + '">' +
-        '<img src="' + esc(detailPoster) + '" alt="' + esc(m.Name) + ' poster" class="detail-poster" referrerpolicy="no-referrer" data-mid="' + esc(m.Movie_ID) + '" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'/posters/\'+this.dataset.mid+\'.svg\';}else{this.style.display=\'none\';}" />' +
+        '<div class="detail-poster-wrap">' +
+          buildPosterFallback(m) +
+          '<img src="' + esc(detailPoster) + '" alt="' + esc(m.Name) + ' (' + esc(m.Year) + ') poster" class="detail-poster" referrerpolicy="no-referrer" data-mid="' + esc(m.Movie_ID) + '" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'/posters/\'+this.dataset.mid+\'.svg\';}else{this.style.display=\'none\';}" />' +
+        '</div>' +
         '<div class="detail-hero-info">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
             '<span class="genre-tag">' + esc(m.Genre) + ' &bull; ' + esc(m.Language) + ' &bull; ' + esc(m.Year) + '</span>' +
             '<span class="rating-pill">&#9733; ' + Number(m.Rating).toFixed(1) + ' (' + esc(m.RatingCount) + ')</span>' +
           '</div>' +
           '<h2 style="margin:10px 0 4px;">' + esc(m.Name) + '</h2>' +
+          dupNotice +
           '<div class="movie-meta">Directed by <strong>' + esc(m.Director) + '</strong> &bull; ' + esc(m.DurationMinutes || 120) + ' min</div>' +
-          '<p style="margin:10px 0 6px;">' + esc(m.Description) + '</p>' +
+          '<p style="margin:10px 0 6px;">' + esc(m.Description || "No plot summary available.") + '</p>' +
           '<div class="movie-meta">Cast: ' + esc(m.Cast) + '</div>' +
+          sparseNotice +
         '</div>' +
       '</div>' +
       userActionsHtml +
       reviewComposerHtml +
       '<h3 style="margin:14px 0 8px;">Reviews (' + reviews.length + ')</h3>' +
       reviewsHtml +
-      '<h3 style="margin:18px 0 8px;">Similar Movies</h3>' +
+      '<h3 style="margin:18px 0 4px;">Similar Movies</h3>' +
+      '<p class="muted similarity-disclaimer" style="margin-bottom:10px;">Match % reflects TF-IDF plot &amp; metadata similarity, not predicted personal enjoyment.</p>' +
       '<div class="movie-grid">' + similarHtml + '</div>';
 
     document.querySelectorAll("#modalStarPicker .star-btn").forEach(function (btn) {
@@ -424,8 +570,9 @@
       $("btnLikeMovie").addEventListener("click", function () {
         var nextVal = data.likeValue === 1 ? 0 : 1;
         api("/api/movies/" + encodeURIComponent(m.Movie_ID) + "/like", { method: "POST", body: { value: nextVal } }).then(function () {
-          toast(nextVal === 1 ? "Liked!" : "Like removed.");
+          toast(nextVal === 1 ? "Liked! Recommendations updated." : "Like removed.");
           openMovieModal(m.Movie_ID);
+          if (state.currentView === "discover") loadDiscover();
         }).catch(function (err) { toast(err.message, true); });
       });
     }
@@ -434,8 +581,9 @@
       $("btnDislikeMovie").addEventListener("click", function () {
         var nextVal = data.likeValue === -1 ? 0 : -1;
         api("/api/movies/" + encodeURIComponent(m.Movie_ID) + "/like", { method: "POST", body: { value: nextVal } }).then(function () {
-          toast(nextVal === -1 ? "Disliked." : "Dislike removed.");
+          toast(nextVal === -1 ? "Disliked. Hidden from recommendations." : "Dislike removed.");
           openMovieModal(m.Movie_ID);
+          if (state.currentView === "discover") loadDiscover();
         }).catch(function (err) { toast(err.message, true); });
       });
     }
@@ -489,8 +637,11 @@
     });
 
     document.querySelectorAll(".similar-pick").forEach(function (el) {
-      el.addEventListener("click", function () {
-        openMovieModal(el.getAttribute("data-movieid"));
+      var targetId = el.getAttribute("data-movieid");
+      var titleEl = el.querySelector(".movie-title");
+      var label = "Open similar movie " + (titleEl ? titleEl.textContent : "");
+      makeCardAccessible(el, label, function () {
+        openMovieModal(targetId);
       });
     });
   }
@@ -578,12 +729,17 @@
     var box = $(containerId);
     box.innerHTML = "";
     options.forEach(function (opt) {
-      var chip = document.createElement("span");
-      chip.className = "chip" + (selected.indexOf(opt) !== -1 ? " selected" : "");
+      var isSelected = selected.indexOf(opt) !== -1;
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip" + (isSelected ? " selected" : "");
       chip.textContent = opt;
       chip.setAttribute("data-value", opt);
+      chip.setAttribute("aria-pressed", isSelected ? "true" : "false");
       chip.addEventListener("click", function () {
-        chip.classList.toggle("selected");
+        var next = !chip.classList.contains("selected");
+        chip.classList.toggle("selected", next);
+        chip.setAttribute("aria-pressed", next ? "true" : "false");
       });
       box.appendChild(chip);
     });
@@ -981,7 +1137,15 @@
       applyTheme(state.theme === "light" ? "dark" : "light");
     });
 
-    $("brandHome").addEventListener("click", function () { switchView("discover"); });
+    $("brandHome").addEventListener("click", function () {
+      switchView(state.user && state.user.Role === "Admin" ? "admin" : "discover");
+    });
+    $("brandHome").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        switchView(state.user && state.user.Role === "Admin" ? "admin" : "discover");
+      }
+    });
     $("browseAllFromHome").addEventListener("click", function () {
       state.browseGenre = "";
       switchView("browse");
@@ -1011,15 +1175,21 @@
 
     $("heroSearchForm").addEventListener("submit", function (e) {
       e.preventDefault();
-      $("searchQuery").value = $("heroSearchInput").value.trim();
+      var q = $("heroSearchInput").value.trim();
+      $("searchQuery").value = q;
       state.browseGenre = "";
       switchView("browse");
+      if (!q) {
+        toast("Showing full catalog — add keywords or filters to narrow results.");
+      }
     });
 
     $("userMenuBtn").addEventListener("click", function (e) {
       e.stopPropagation();
-      $("userDropdown").classList.toggle("hidden");
+      var hidden = $("userDropdown").classList.toggle("hidden");
+      $("userMenuBtn").setAttribute("aria-expanded", !hidden ? "true" : "false");
       $("notifDrawer").classList.add("hidden");
+      $("notifBellBtn").setAttribute("aria-expanded", "false");
     });
 
     $("goProfileBtn").addEventListener("click", function () {
@@ -1045,25 +1215,18 @@
     });
 
     $("toggleFiltersBtn").addEventListener("click", function () {
-      $("extraFiltersRow").classList.toggle("hidden");
+      var hidden = $("extraFiltersRow").classList.toggle("hidden");
+      $("toggleFiltersBtn").setAttribute("aria-expanded", !hidden ? "true" : "false");
     });
 
     $("searchForm").addEventListener("submit", function (e) {
       e.preventDefault();
       runSearch();
     });
-    ["searchLanguage", "searchYear", "searchMinRating", "searchSort"].forEach(function (id) {
-      $(id).addEventListener("change", runSearch);
+    ["searchLanguage", "searchDecade", "searchYear", "searchDuration", "searchMinRating", "searchSort", "searchHideWatched"].forEach(function (id) {
+      if ($(id)) $(id).addEventListener("change", runSearch);
     });
-    $("resetSearchBtn").addEventListener("click", function () {
-      $("searchQuery").value = "";
-      state.browseGenre = "";
-      $("searchLanguage").value = "";
-      $("searchYear").value = "";
-      $("searchMinRating").value = "";
-      $("searchSort").value = "popular";
-      runSearch();
-    });
+    $("resetSearchBtn").addEventListener("click", resetAllBrowseFilters);
 
     document.querySelectorAll("#librarySubTabs .pill-btn").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1120,17 +1283,31 @@
 
     $("notifBellBtn").addEventListener("click", function (e) {
       e.stopPropagation();
-      $("notifDrawer").classList.toggle("hidden");
+      var hidden = $("notifDrawer").classList.toggle("hidden");
+      $("notifBellBtn").setAttribute("aria-expanded", !hidden ? "true" : "false");
       $("userDropdown").classList.add("hidden");
+      $("userMenuBtn").setAttribute("aria-expanded", "false");
       loadNotifications();
     });
 
     document.addEventListener("click", function (e) {
-      if (!$("notifDrawer").contains(e.target) && e.target !== $("notifBellBtn")) {
+      if (!$("notifDrawer").contains(e.target) && e.target !== $("notifBellBtn") && !$("notifBellBtn").contains(e.target)) {
         $("notifDrawer").classList.add("hidden");
+        $("notifBellBtn").setAttribute("aria-expanded", "false");
       }
       if (!$("userDropdown").contains(e.target) && !$("userMenuBtn").contains(e.target)) {
         $("userDropdown").classList.add("hidden");
+        $("userMenuBtn").setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeTopOpenModal();
+        $("notifDrawer").classList.add("hidden");
+        $("notifBellBtn").setAttribute("aria-expanded", "false");
+        $("userDropdown").classList.add("hidden");
+        $("userMenuBtn").setAttribute("aria-expanded", "false");
       }
     });
 
@@ -1211,7 +1388,11 @@
       }
     }).then(function () {
       updateAuthUI();
-      loadDiscover();
+      if (state.user && state.user.Role === "Admin") {
+        switchView("admin");
+      } else {
+        loadDiscover();
+      }
     });
   }
 

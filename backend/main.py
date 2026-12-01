@@ -356,13 +356,18 @@ def create_app(
         genre: str = "",
         language: str = "",
         year: Optional[str] = None,
+        decade: Optional[str] = None,
+        duration: Optional[str] = None,
         minRating: Optional[str] = None,
+        hideWatched: bool = False,
         sort: str = "popular",
         maybe_user: Optional[Dict[str, Any]] = Depends(get_optional_user),
     ):
         q_clean = q.strip()
         genre_clean = genre.strip()
         lang_clean = language.strip()
+        decade_clean = (decade or "").strip().lower()
+        duration_clean = (duration or "").strip().lower()
         year_filter = int(year) if year and year.strip().isdigit() else 0
         try:
             min_rating = float(minRating) if minRating and minRating.strip() else 0.0
@@ -372,9 +377,20 @@ def create_app(
         nlp_scores = rec_engine.search_nlp_scores(q_clean) if q_clean else {}
 
         with store.lock:
+            watched_ids = (
+                {
+                    h["Movie_ID"]
+                    for h in store.behavior["ViewingHistory"]
+                    if h["User_ID"] == maybe_user["User_ID"]
+                }
+                if (hideWatched and maybe_user)
+                else set()
+            )
             results: List[Dict[str, Any]] = []
             ql = q_clean.lower()
             for m in store.movies:
+                if hideWatched and m["Movie_ID"] in watched_ids:
+                    continue
                 if q_clean:
                     direct_match = (
                         ql in m.get("Name", "").lower()
@@ -389,13 +405,32 @@ def create_app(
                     continue
                 if lang_clean and m.get("Language", "").lower() != lang_clean.lower():
                     continue
-                if year_filter > 0 and int(m.get("Year", 0)) != year_filter:
+                m_year = int(m.get("Year", 0))
+                if year_filter > 0 and m_year != year_filter:
+                    continue
+                if decade_clean:
+                    if decade_clean.startswith("classic") and m_year >= 1990:
+                        continue
+                    elif decade_clean.startswith("1990") and not (1990 <= m_year <= 1999):
+                        continue
+                    elif decade_clean.startswith("2000") and not (2000 <= m_year <= 2009):
+                        continue
+                    elif decade_clean.startswith("2010") and not (2010 <= m_year <= 2019):
+                        continue
+                    elif decade_clean.startswith("2020") and m_year < 2020:
+                        continue
+                m_dur = int(m.get("DurationMinutes", 120) or 120)
+                if duration_clean == "short" and m_dur >= 100:
+                    continue
+                elif duration_clean == "standard" and not (100 <= m_dur <= 140):
+                    continue
+                elif duration_clean == "long" and m_dur <= 140:
                     continue
                 if min_rating > 0 and float(m.get("Rating", 0)) < min_rating:
                     continue
                 results.append(m)
 
-            if q_clean and nlp_scores and sort == "popular":
+            if q_clean and nlp_scores and sort in ("popular", "relevance"):
                 results.sort(
                     key=lambda m: (
                         1 if ql in m.get("Name", "").lower() else 0,
@@ -409,14 +444,16 @@ def create_app(
             elif sort == "year":
                 results.sort(key=lambda m: int(m.get("Year", 0)), reverse=True)
             elif sort == "name":
-                results.sort(key=lambda m: m.get("Name", "").lower())
+                results.sort(key=lambda m: (m.get("Name", "").lower(), int(m.get("Year", 0))))
             else:
                 results.sort(
                     key=lambda m: float(m.get("Rating", 0)) * 15.0 + int(m.get("WatchCount", 0)),
                     reverse=True,
                 )
 
-            if maybe_user and (q_clean or genre_clean or lang_clean or year_filter > 0 or min_rating > 0):
+            if maybe_user and (
+                q_clean or genre_clean or lang_clean or year_filter > 0 or decade_clean or duration_clean or min_rating > 0
+            ):
                 store.behavior["SearchHistory"].append(
                     {
                         "User_ID": maybe_user["User_ID"],
@@ -443,6 +480,7 @@ def create_app(
         genres = ["Action", "Comedy", "Drama", "Horror", "Romance", "Thriller", "Sci-Fi"]
         languages = set()
         years = set()
+        title_counts: Dict[str, int] = {}
         with store.lock:
             for m in store.movies:
                 if m.get("Genre") and m["Genre"] not in genres:
@@ -451,10 +489,15 @@ def create_app(
                     languages.add(m["Language"])
                 if m.get("Year"):
                     years.add(int(m["Year"]))
+                key = m.get("Name", "").strip().lower()
+                if key:
+                    title_counts[key] = title_counts.get(key, 0) + 1
         return {
             "genres": genres,
             "languages": sorted(languages),
             "years": sorted(years, reverse=True),
+            "decades": ["2020s", "2010s", "2000s", "1990s", "Classic (<1990)"],
+            "duplicateTitles": sorted([t for t, c in title_counts.items() if c > 1]),
         }
 
     @app.get("/api/movies/{movie_id}")
@@ -463,6 +506,8 @@ def create_app(
             movie = store.find_movie(movie_id)
             if not movie:
                 raise HTTPException(status_code=404, detail="Movie not found.")
+            title_low = movie.get("Name", "").strip().lower()
+            dup_count = sum(1 for m in store.movies if m.get("Name", "").strip().lower() == title_low)
             reviews = sorted(
                 [r for r in store.reviews if r["Movie_ID"] == movie_id],
                 key=lambda r: r.get("UpdatedAt", ""),
@@ -472,8 +517,8 @@ def create_app(
             watched = False
             like_val = 0
             my_rev = None
+            uid = user["User_ID"] if user else None
             if user:
-                uid = user["User_ID"]
                 in_wl = any(w["User_ID"] == uid and w["Movie_ID"] == movie_id for w in store.behavior["Watchlist"])
                 watched = any(h["User_ID"] == uid and h["Movie_ID"] == movie_id for h in store.behavior["ViewingHistory"])
                 for l in store.behavior["Likes"]:
@@ -485,7 +530,7 @@ def create_app(
                         my_rev = r
                         break
 
-        similar = rec_engine.get_similar_movies(movie_id, 6)
+        similar = rec_engine.get_similar_movies(movie_id, 6, user_id=uid)
         return {
             "movie": movie,
             "reviews": reviews,
@@ -494,11 +539,15 @@ def create_app(
             "watched": watched,
             "likeValue": like_val,
             "myReview": my_rev,
+            "duplicateTitleCount": dup_count,
         }
 
     @app.get("/api/movies/{movie_id}/similar")
-    def get_similar(movie_id: str):
-        return rec_engine.get_similar_movies(movie_id, 6)
+    def get_similar(movie_id: str, user: Optional[Dict[str, Any]] = Depends(get_optional_user)):
+        with store.lock:
+            if not store.find_movie(movie_id):
+                raise HTTPException(status_code=404, detail="Movie not found.")
+        return rec_engine.get_similar_movies(movie_id, 6, user_id=user["User_ID"] if user else None)
 
     # ==================== RATINGS, REVIEWS & LIKES ====================
 
@@ -871,7 +920,7 @@ def create_app(
             "Director": body.director.strip() or "Unknown",
             "Cast": body.cast.strip() or "Ensemble Cast",
             "Keywords": body.keywords.strip(),
-            "Description": body.description.strip() or "Newly added feature film.",
+            "Description": body.description.strip(),
             "BaseRating": rating,
             "Rating": rating,
             "RatingCount": 0,
@@ -881,9 +930,18 @@ def create_app(
             "PosterURL": body.posterUrl.strip(),
             "CreatedAt": now_iso(),
         }
-        if not movie["PosterURL"]:
-            movie["PosterURL"] = ensure_poster_file(movie, store.posters_dir)
         with store.lock:
+            dup = any(
+                m.get("Name", "").strip().lower() == name.lower() and int(m.get("Year", 0)) == int(body.year)
+                for m in store.movies
+            )
+            if dup:
+                raise HTTPException(
+                    status_code=400,
+                    detail="A movie with this title and release year already exists.",
+                )
+            if not movie["PosterURL"]:
+                movie["PosterURL"] = ensure_poster_file(movie, store.posters_dir)
             store.movies.append(movie)
             store.save_d2()
         rec_engine.rebuild_index()
@@ -896,6 +954,19 @@ def create_app(
             movie = store.find_movie(movie_id)
             if not movie:
                 raise HTTPException(status_code=404, detail="Movie not found.")
+            next_name = body.name.strip() if (body.name and body.name.strip()) else movie["Name"]
+            next_year = body.year if body.year is not None else int(movie.get("Year", 0))
+            dup = any(
+                m["Movie_ID"] != movie_id
+                and m.get("Name", "").strip().lower() == next_name.lower()
+                and int(m.get("Year", 0)) == int(next_year)
+                for m in store.movies
+            )
+            if dup:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Another movie with this title and release year already exists.",
+                )
             if body.name and body.name.strip():
                 movie["Name"] = body.name.strip()
                 for r in store.reviews:
@@ -908,9 +979,9 @@ def create_app(
             if body.year is not None:
                 movie["Year"] = body.year
             if body.director is not None:
-                movie["Director"] = body.director.strip()
+                movie["Director"] = body.director.strip() or "Unknown"
             if body.cast is not None:
-                movie["Cast"] = body.cast.strip()
+                movie["Cast"] = body.cast.strip() or "Ensemble Cast"
             if body.keywords is not None:
                 movie["Keywords"] = body.keywords.strip()
             if body.description is not None:
@@ -919,6 +990,10 @@ def create_app(
                 movie["DurationMinutes"] = body.durationMinutes
             if body.accentColor and body.accentColor.strip():
                 movie["AccentColor"] = body.accentColor.strip()
+            if body.posterUrl is not None:
+                movie["PosterURL"] = body.posterUrl.strip()
+            if not movie.get("PosterURL"):
+                movie["PosterURL"] = ensure_poster_file(movie, store.posters_dir)
             if body.rating is not None and 1.0 <= body.rating <= 5.0:
                 movie["BaseRating"] = round(float(body.rating), 1)
             store.recalculate_movie_rating(movie_id)

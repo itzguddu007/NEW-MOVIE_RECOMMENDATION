@@ -1,1 +1,67 @@
-﻿[{"Review_ID":"REV-1001","User_ID":"USR-DEMO01","UserName":"Swarnava Dutta","Movie_ID":"MOV-1001","MovieName":"Inception","Rating":5,"Review":"Mind-bending layered storytelling with an unforgettable score by Hans Zimmer.","Reported":false,"ReportReason":"","CreatedAt":"2026-11-20T21:00:00Z","UpdatedAt":"2026-11-20T21:00:00Z"},{"Review_ID":"REV-1002","User_ID":"USR-DEMO01","UserName":"Swarnava Dutta","Movie_ID":"MOV-1003","MovieName":"The Dark Knight","Rating":5,"Review":"Peak superhero crime thriller. Heath Ledger\u0027s performance remains iconic.","Reported":false,"ReportReason":"","CreatedAt":"2026-11-22T23:00:00Z","UpdatedAt":"2026-11-22T23:00:00Z"},{"Review_ID":"REV-1003","User_ID":"USR-DEMO02","UserName":"Ananya Sen","Movie_ID":"MOV-1004","MovieName":"3 Idiots","Rating":5,"Review":"Warm, hilarious, and deeply inspiring. A timeless classic.","Reported":false,"ReportReason":"","CreatedAt":"2026-11-21T22:00:00Z","UpdatedAt":"2026-11-21T22:00:00Z"},{"Review_ID":"REV-1004","User_ID":"USR-DEMO02","UserName":"Ananya Sen","Movie_ID":"MOV-1010","MovieName":"La La Land","Rating":4,"Review":"Gorgeous cinematography, bittersweet ending, and mesmerizing music.","Reported":false,"ReportReason":"","CreatedAt":"2026-11-25T23:15:00Z","UpdatedAt":"2026-11-25T23:15:00Z"}]
+[
+  {
+    "Review_ID": "REV-1001",
+    "User_ID": "USR-DEMO01",
+    "UserName": "Swarnava Dutta",
+    "Movie_ID": "MOV-1001",
+    "MovieName": "Inception",
+    "Rating": 5,
+    "Review": "Mind-bending layered storytelling with an unforgettable score by Hans Zimmer.",
+    "Reported": false,
+    "ReportReason": "",
+    "CreatedAt": "2026-11-20T21:00:00Z",
+    "UpdatedAt": "2026-11-20T21:00:00Z"
+  },
+  {
+    "Review_ID": "REV-1002",
+    "User_ID": "USR-DEMO01",
+    "UserName": "Swarnava Dutta",
+    "Movie_ID": "MOV-1003",
+    "MovieName": "The Dark Knight",
+    "Rating": 5,
+    "Review": "Peak superhero crime thriller. Heath Ledger's performance remains iconic.",
+    "Reported": false,
+    "ReportReason": "",
+    "CreatedAt": "2026-11-22T23:00:00Z",
+    "UpdatedAt": "2026-11-22T23:00:00Z"
+  },
+  {
+    "Review_ID": "REV-1003",
+    "User_ID": "USR-DEMO02",
+    "UserName": "Ananya Sen",
+    "Movie_ID": "MOV-1004",
+    "MovieName": "3 Idiots",
+    "Rating": 5,
+    "Review": "Warm, hilarious, and deeply inspiring. A timeless classic.",
+    "Reported": false,
+    "ReportReason": "",
+    "CreatedAt": "2026-11-21T22:00:00Z",
+    "UpdatedAt": "2026-11-21T22:00:00Z"
+  },
+  {
+    "Review_ID": "REV-1004",
+    "User_ID": "USR-DEMO02",
+    "UserName": "Ananya Sen",
+    "Movie_ID": "MOV-1010",
+    "MovieName": "La La Land",
+    "Rating": 4,
+    "Review": "Gorgeous cinematography, bittersweet ending, and mesmerizing music.",
+    "Reported": false,
+    "ReportReason": "",
+    "CreatedAt": "2026-11-25T23:15:00Z",
+    "UpdatedAt": "2026-11-25T23:15:00Z"
+  },
+  {
+    "Review_ID": "REV-EA70F6ED",
+    "User_ID": "USR-1A83FF49",
+    "UserName": "Swarnava Dutta",
+    "Movie_ID": "MOV-1014",
+    "MovieName": "Blade Runner 2049",
+    "Rating": 5,
+    "Review": "nice",
+    "Reported": false,
+    "ReportReason": "",
+    "CreatedAt": "2026-12-01T12:55:08Z",
+    "UpdatedAt": "2026-12-01T12:55:11Z"
+  }
+]

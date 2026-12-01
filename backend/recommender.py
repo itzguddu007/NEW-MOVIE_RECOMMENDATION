@@ -11,6 +11,9 @@ from backend.datastore import DataStore, now_iso
 
 _STEMMER = SnowballStemmer("english")
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+TEXT_SIMILARITY_NOTE = (
+    "Score reflects plot & metadata text similarity (TF-IDF cosine), not predicted personal enjoyment."
+)
 
 
 def nlp_clean_and_stem(text: str) -> str:
@@ -23,6 +26,43 @@ def nlp_clean_and_stem(text: str) -> str:
         if tok not in ENGLISH_STOP_WORDS and len(tok) > 1
     ]
     return " ".join(stemmed)
+
+
+def _readable_tokens(text: str) -> List[str]:
+    if not text:
+        return []
+    return [
+        tok
+        for tok in _TOKEN_RE.findall(text.lower())
+        if tok not in ENGLISH_STOP_WORDS and len(tok) > 2
+    ]
+
+
+def _movie_has_sparse_text(movie: Dict[str, Any]) -> bool:
+    """Return True when a movie lacks enough descriptive plot/keyword/cast metadata for strong NLP matching."""
+    desc_tokens = _readable_tokens(str(movie.get("Description", "")))
+    kw_tokens = _readable_tokens(str(movie.get("Keywords", "")))
+    director = str(movie.get("Director", "")).strip().lower()
+    cast = str(movie.get("Cast", "")).strip().lower()
+    has_people = (director and director != "unknown") or (cast and cast != "ensemble cast")
+    return (len(desc_tokens) + len(kw_tokens)) < 3 and not has_people
+
+
+def _shared_readable_terms(target: Dict[str, Any], candidate: Dict[str, Any], limit: int = 3) -> List[str]:
+    """Find readable shared theme/keyword terms between two movies based on stemmed overlap."""
+    def _stem_map(m: Dict[str, Any]) -> Dict[str, str]:
+        raw = f"{m.get('Keywords', '')} {m.get('Description', '')} {m.get('Name', '')}"
+        mapping: Dict[str, str] = {}
+        for tok in _readable_tokens(raw):
+            st = _STEMMER.stem(tok)
+            if st not in mapping:
+                mapping[st] = tok
+        return mapping
+
+    t_map = _stem_map(target)
+    c_map = _stem_map(candidate)
+    shared = [t_map[st] for st in t_map if st in c_map]
+    return shared[:limit]
 
 
 def _norm_entity(prefix: str, value: str) -> str:
@@ -73,7 +113,7 @@ class RecommendationEngine:
     def _compute_signature(self) -> Tuple[int, str]:
         movies = self.store.movies
         sig_str = "|".join(
-            f"{m['Movie_ID']}:{m.get('Name','')}:{m.get('Genre','')}:{m.get('Keywords','')}:{m.get('Director','')}"
+            f"{m['Movie_ID']}:{m.get('Name','')}:{m.get('Genre','')}:{m.get('Language','')}:{m.get('Keywords','')}:{m.get('Director','')}:{m.get('Cast','')}:{m.get('Description','')}"
             for m in movies
         )
         return (len(movies), sig_str)
@@ -123,7 +163,9 @@ class RecommendationEngine:
             if sims[i] > 0.01
         }
 
-    def get_similar_movies(self, movie_id: str, limit: int = 6) -> List[Dict[str, Any]]:
+    def get_similar_movies(
+        self, movie_id: str, limit: int = 6, user_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
         self._ensure_index()
         with self.store.lock:
             target = self.store.find_movie(movie_id)
@@ -133,6 +175,27 @@ class RecommendationEngine:
             idx = self._id_to_idx[movie_id]
             target_vec = self._tfidf_matrix[idx]
             sims = cosine_similarity(target_vec, self._tfidf_matrix).ravel()
+            target_sparse = _movie_has_sparse_text(target)
+
+            like_map: Dict[str, int] = {}
+            watchlist_ids: Set[str] = set()
+            watched_ids: Set[str] = set()
+            if user_id:
+                like_map = {
+                    l["Movie_ID"]: int(l["Value"])
+                    for l in self.store.behavior["Likes"]
+                    if l["User_ID"] == user_id
+                }
+                watchlist_ids = {
+                    w["Movie_ID"]
+                    for w in self.store.behavior["Watchlist"]
+                    if w["User_ID"] == user_id
+                }
+                watched_ids = {
+                    h["Movie_ID"]
+                    for h in self.store.behavior["ViewingHistory"]
+                    if h["User_ID"] == user_id
+                }
 
             target_cast = {c.strip().lower() for c in str(target.get("Cast", "")).split(",") if c.strip()}
             results: List[Dict[str, Any]] = []
@@ -140,32 +203,61 @@ class RecommendationEngine:
             for i, mid in enumerate(self._movie_ids):
                 if mid == movie_id:
                     continue
+                if like_map.get(mid, 0) < 0:
+                    continue
                 m = self.store.movies[i]
-                cos = float(sims[i])
+                cos = max(0.0, float(sims[i]))
+                sim_pct = int(round(cos * 100))
+                cand_sparse = _movie_has_sparse_text(m)
+                sparse_text = target_sparse or cand_sparse
+                shared_terms = _shared_readable_terms(target, m, limit=3)
                 reasons: List[str] = []
 
                 if m.get("Genre", "").lower() == target.get("Genre", "").lower():
                     reasons.append(f"Same genre ({m['Genre']})")
-                if m.get("Director", "").lower() == target.get("Director", "").lower():
-                    reasons.append(f"Same director ({m['Director']})")
+                target_dir = str(target.get("Director", "")).strip()
+                cand_dir = str(m.get("Director", "")).strip()
+                if cand_dir and cand_dir.lower() != "unknown" and cand_dir.lower() == target_dir.lower():
+                    reasons.append(f"Same director ({cand_dir})")
 
-                m_cast = {c.strip().lower() for c in str(m.get("Cast", "")).split(",") if c.strip()}
+                m_cast = {
+                    c.strip().lower()
+                    for c in str(m.get("Cast", "")).split(",")
+                    if c.strip() and c.strip().lower() != "ensemble cast"
+                }
                 if target_cast & m_cast:
                     reasons.append("Shared cast")
 
-                if not reasons and cos > 0.05:
-                    reasons.append(f"TF-IDF theme match ({int(cos * 100)}%)")
-                if not reasons:
+                if shared_terms:
+                    reasons.append("Shared themes: " + ", ".join(shared_terms))
+                elif cos > 0.05:
+                    reasons.append(f"Match ({sim_pct}%)")
+
+                if sparse_text:
+                    reasons.append("Limited plot/keyword text — matched using available metadata")
+                elif not reasons:
                     reasons.append(f"Highly rated ({m['Rating']}/5)")
+
+                if mid in watchlist_ids:
+                    reasons.append("In your watchlist")
+                elif like_map.get(mid, 0) > 0:
+                    reasons.append("You liked this")
 
                 score = round(cos * 100.0 + float(m.get("Rating", 0)) * 2.5, 2)
                 results.append(
                     {
-                        "User_ID": "",
+                        "User_ID": user_id or "",
                         "Movie_ID": mid,
                         "Name": m["Name"],
                         "Score": score,
                         "CosineSimilarity": round(cos, 4),
+                        "SimilarityPercent": sim_pct,
+                        "ScoreNote": TEXT_SIMILARITY_NOTE,
+                        "SharedTerms": shared_terms,
+                        "SparseText": sparse_text,
+                        "InWatchlist": mid in watchlist_ids,
+                        "Watched": mid in watched_ids,
+                        "Liked": like_map.get(mid, 0),
                         "Reasons": reasons,
                         "Movie": m,
                     }
@@ -225,6 +317,11 @@ class RecommendationEngine:
             centroid = np.asarray(self._tfidf_matrix[indices].mean(axis=0))
             sims = cosine_similarity(centroid, self._tfidf_matrix).ravel()
 
+            like_map = {
+                l["Movie_ID"]: int(l["Value"])
+                for l in self.store.behavior["Likes"]
+                if l["User_ID"] == user_id
+            }
             seed_names = {
                 m.get("Genre", "").lower(): m["Name"]
                 for m in self.store.movies
@@ -233,14 +330,18 @@ class RecommendationEngine:
 
             items: List[Dict[str, Any]] = []
             for i, mid in enumerate(self._movie_ids):
-                if mid in seed_ids:
+                if mid in seed_ids or like_map.get(mid, 0) < 0:
                     continue
                 m = self.store.movies[i]
                 cos = float(sims[i])
+                sim_pct = max(0, int(round(cos * 100)))
+                sparse_text = _movie_has_sparse_text(m)
                 score = round(cos * 80.0 + float(m.get("Rating", 0)) * 4.0, 2)
                 g_low = m.get("Genre", "").lower()
                 if g_low in seed_names:
                     reason = f"Based on {source_label} ({seed_names[g_low]})"
+                elif sparse_text:
+                    reason = f"Limited plot text — matched via {source_label} metadata"
                 else:
                     reason = f"Matches themes in {source_label}"
                 items.append(
@@ -250,6 +351,9 @@ class RecommendationEngine:
                         "Name": m["Name"],
                         "Score": score,
                         "CosineSimilarity": round(cos, 4),
+                        "SimilarityPercent": sim_pct,
+                        "ScoreNote": TEXT_SIMILARITY_NOTE,
+                        "SparseText": sparse_text,
                         "Reasons": [reason],
                         "Movie": m,
                     }
@@ -329,13 +433,20 @@ class RecommendationEngine:
                     user_vec -= 1.0 * self._tfidf_matrix[idx].toarray()
 
             # 5. Likes & Dislikes
+            liked_movie_by_genre: Dict[str, str] = {}
+            liked_count = 0
+            disliked_count = 0
             for mid, val in like_map.items():
                 idx = self._id_to_idx.get(mid)
                 if idx is None:
                     continue
+                lm = self.store.movies[idx]
                 if val > 0:
+                    liked_count += 1
                     user_vec += 1.6 * self._tfidf_matrix[idx].toarray()
+                    liked_movie_by_genre[lm.get("Genre", "").lower()] = lm["Name"]
                 elif val < 0:
+                    disliked_count += 1
                     user_vec -= 1.8 * self._tfidf_matrix[idx].toarray()
 
             # 6. Recent Search History (NLP stemmed into TF-IDF vector)
@@ -357,17 +468,31 @@ class RecommendationEngine:
 
             ranked: List[Dict[str, Any]] = []
             pref_genres_low = {g.lower() for g in pref_genres}
+            wl_movie_by_genre = {
+                m.get("Genre", "").lower(): m["Name"]
+                for m in self.store.movies
+                if m["Movie_ID"] in watchlist_ids
+            }
+            hist_movie_by_genre = {
+                m.get("Genre", "").lower(): m["Name"]
+                for m in self.store.movies
+                if m["Movie_ID"] in watched_ids
+            }
 
             for i, mid in enumerate(self._movie_ids):
                 if like_map.get(mid, 0) < 0:
                     continue
                 m = self.store.movies[i]
                 cos = float(sims[i])
+                sim_pct = max(0, int(round(cos * 100)))
+                sparse_text = _movie_has_sparse_text(m)
                 score = cos * 65.0
 
                 reasons: List[str] = []
                 g_low = m.get("Genre", "").lower()
 
+                if g_low in liked_movie_by_genre:
+                    reasons.append(f"Similar to your liked movie {liked_movie_by_genre[g_low]}")
                 if g_low in top_rated_movie_by_genre:
                     reasons.append(f"Matches {top_rated_movie_by_genre[g_low]} ({m['Genre']})")
                 elif g_low in pref_genres_low:
@@ -380,6 +505,10 @@ class RecommendationEngine:
                 if mid in watchlist_ids:
                     score += 3.5
                     reasons.append("Saved in your watchlist")
+                elif g_low in wl_movie_by_genre:
+                    reasons.append(f"Themes align with watchlist pick {wl_movie_by_genre[g_low]}")
+                elif g_low in hist_movie_by_genre:
+                    reasons.append(f"Based on watching {hist_movie_by_genre[g_low]}")
 
                 score += float(m.get("Rating", 0)) * 3.0
                 score += min(int(m.get("WatchCount", 0)) * 0.12, 6.0)
@@ -387,9 +516,11 @@ class RecommendationEngine:
                 if mid in watched_ids:
                     score -= 22.0
 
-                if not reasons:
+                if sparse_text:
+                    reasons.append("Limited plot/keyword text — weighted by rating & genre")
+                elif not reasons:
                     if cos > 0.08:
-                        reasons.append(f"NLP TF-IDF match ({int(cos * 100)}%)")
+                        reasons.append(f"Match ({sim_pct}%)")
                     else:
                         reasons.append(f"Highly rated ({m['Rating']}/5) & popular")
 
@@ -400,6 +531,9 @@ class RecommendationEngine:
                         "Name": m["Name"],
                         "Score": round(score, 2),
                         "CosineSimilarity": round(cos, 4),
+                        "SimilarityPercent": sim_pct,
+                        "ScoreNote": TEXT_SIMILARITY_NOTE,
+                        "SparseText": sparse_text,
                         "Reasons": reasons,
                         "Movie": m,
                     }
@@ -471,10 +605,18 @@ class RecommendationEngine:
 
             trace = {
                 "Engine": "NLP (SnowballStemmer + Stopwords) + TF-IDF Cosine Similarity",
+                "ScoreNote": TEXT_SIMILARITY_NOTE,
                 "CatalogSize": len(self._movie_ids),
                 "VocabularySize": int(self._tfidf_matrix.shape[1]),
                 "PositiveRatings": pos_reviews,
                 "NegativeRatings": neg_reviews,
+                "FeedbackSummary": {
+                    "Likes": liked_count,
+                    "Dislikes": disliked_count,
+                    "Watchlist": len(watchlist_ids),
+                    "Watched": len(watched_ids),
+                    "RecentSearches": len(recent_searches),
+                },
                 "UpdatedAt": updated_at,
             }
             return top_list, trace

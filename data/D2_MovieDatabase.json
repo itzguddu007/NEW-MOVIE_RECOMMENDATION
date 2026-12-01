@@ -30,7 +30,7 @@
     "Rating": 4.9,
     "BaseRating": 4.9,
     "RatingCount": 0,
-    "WatchCount": 55,
+    "WatchCount": 56,
     "AccentColor": "#60a5fa",
     "DurationMinutes": 169,
     "CreatedAt": "2026-11-29T06:30:29Z",
@@ -206,7 +206,7 @@
     "DurationMinutes": 163,
     "CreatedAt": "2026-11-29T06:30:29Z",
     "Keywords": "letters soldier epic love story cross border destiny",
-    "PosterURL": "/posters/MOV-1011.svg"
+    "PosterURL": "https://upload.wikimedia.org/wikipedia/en/1/1d/Sita_Ramam.jpg"
   },
   {
     "Movie_ID": "MOV-1012",
@@ -255,10 +255,10 @@
     "Director": "Denis Villeneuve",
     "Cast": "Ryan Gosling, Harrison Ford, Ana de Armas",
     "Description": "Young Blade Runner K's discovery of a long-buried secret leads him to track down former Blade Runner Rick Deckard, missing for thirty years.",
-    "Rating": 4.5,
+    "Rating": 4.8,
     "BaseRating": 4.5,
-    "RatingCount": 0,
-    "WatchCount": 24,
+    "RatingCount": 1,
+    "WatchCount": 25,
     "AccentColor": "#06b6d4",
     "DurationMinutes": 164,
     "CreatedAt": "2026-11-29T06:30:29Z",
@@ -282,7 +282,7 @@
     "DurationMinutes": 166,
     "CreatedAt": "2026-11-29T06:30:29Z",
     "Keywords": "desert planet empire prophecy sandworm epic sci fi war",
-    "PosterURL": "/posters/MOV-1015.svg"
+    "PosterURL": "https://m.media-amazon.com/images/M/MV5BNThiOTM4NTAtMDczNy00YzlkLWJhNTEtZTZhNDVmYzlkZWI0XkEyXkFqcGdeQXVyMTEyMjM2NDc2._V1_FMjpg_UX500_.jpg"
   },
   {
     "Movie_ID": "MOV-1016",
@@ -358,7 +358,7 @@
     "DurationMinutes": 156,
     "CreatedAt": "2026-11-29T06:30:29Z",
     "Keywords": "slapstick ransom roommates chaos classic indian comedy",
-    "PosterURL": "https://m.media-amazon.com/images/M/MV5BMGMzZjY2ZWQtZjQxYS00NWY3LThhNjItNWQzNTkzOTllODljXkEyXkFqcGdeQXVyNjY1MTg4Mzc@._V1_FMjpg_UX500_.jpg"
+    "PosterURL": "https://upload.wikimedia.org/wikipedia/en/a/a5/Hera_Pheri_2000_poster.jpg"
   },
   {
     "Movie_ID": "MOV-1020",
@@ -548,7 +548,7 @@
     "DurationMinutes": 131,
     "AccentColor": "#f59e0b",
     "CreatedAt": "2026-11-29T08:16:51Z",
-    "PosterURL": "/posters/MOV-1029.svg"
+    "PosterURL": "https://upload.wikimedia.org/wikipedia/en/1/13/Top_Gun_Maverick_Poster.jpg"
   },
   {
     "Movie_ID": "MOV-1030",
@@ -586,7 +586,7 @@
     "DurationMinutes": 182,
     "AccentColor": "#f97316",
     "CreatedAt": "2026-11-29T08:16:51Z",
-    "PosterURL": "/posters/MOV-1031.svg"
+    "PosterURL": "https://image.tmdb.org/t/p/w500/nEufeZlyAOLqO2brrs0yeF1lgXO.jpg"
   },
   {
     "Movie_ID": "MOV-1032",
@@ -624,7 +624,7 @@
     "DurationMinutes": 180,
     "AccentColor": "#f59e0b",
     "CreatedAt": "2026-11-29T08:16:51Z",
-    "PosterURL": "/posters/MOV-1033.svg"
+    "PosterURL": "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg"
   },
   {
     "Movie_ID": "MOV-1034",
@@ -2221,5 +2221,24 @@
     "AccentColor": "#38bdf8",
     "PosterURL": "https://m.media-amazon.com/images/M/MV5BNDQwODU5OWYtNDcyNi00MDQ1LThiOGMtZDkwNWJiM2Y3MDg0XkEyXkFqcGdeQXVyMDI2NDg0NQ@@._V1_FMjpg_UX500_.jpg",
     "CreatedAt": "2026-11-29T10:21:40Z"
+  },
+  {
+    "Movie_ID": "MOV-E6E49367",
+    "Name": "Captain America: The First Avenger",
+    "Genre": "Action",
+    "Language": "English",
+    "Year": 2011,
+    "Director": "Joe Johnston",
+    "Cast": "Chris Evans",
+    "Keywords": "",
+    "Description": "During World War II, Steve Rogers decides to volunteer in an experiment that transforms his weak body. He must now battle a secret Nazi organisation headed by Johann Schmidt to defend his nation.",
+    "BaseRating": 4.2,
+    "Rating": 4.2,
+    "RatingCount": 0,
+    "WatchCount": 0,
+    "DurationMinutes": 124,
+    "AccentColor": "#38bdf8",
+    "PosterURL": "/posters/MOV-E6E49367.svg",
+    "CreatedAt": "2026-12-01T13:42:28Z"
   }
 ]

@@ -1,1 +1,652 @@
-﻿{"Recommendations":[{"User_ID":"USR-DEMO01","UpdatedAt":"2026-11-29T08:05:05Z","Items":[{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1002","Name":"Interstellar","Score":84.68,"Reasons":["Matches your 5-star rating on Inception (Sci-Fi)","Preferred language: English","Directed by Christopher Nolan","Matches recent search \"The\""],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1015","Name":"Dune: Part Two","Score":79.79,"Reasons":["Matches your 5-star rating on Inception (Sci-Fi)","Preferred language: English","Directed by Denis Villeneuve","Features actors from your favorites","Matches recent search \"Dune\"","Saved in your watchlist"],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1003","Name":"The Dark Knight","Score":75,"Reasons":["Matches your 5-star rating on The Dark Knight (Action)","Preferred language: English","Directed by Christopher Nolan","Features actors from your favorites","Matches recent search \"The\""],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1022","Name":"Shutter Island","Score":72.37,"Reasons":["Matches your preferred genre (Thriller)","Preferred language: English","Directed by Martin Scorsese","Features actors from your favorites","Saved in your watchlist"],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1001","Name":"Inception","Score":65.98,"Reasons":["Matches your 5-star rating on Inception (Sci-Fi)","Preferred language: English","Directed by Christopher Nolan","Features actors from your favorites"],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1012","Name":"Mad Max: Fury Road","Score":62.82,"Reasons":["Matches your 5-star rating on The Dark Knight (Action)","Preferred language: English","Matches recent search \"The\""],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1014","Name":"Blade Runner 2049","Score":59.6,"Reasons":["Matches your 5-star rating on Inception (Sci-Fi)","Preferred language: English","Directed by Denis Villeneuve"],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1013","Name":"Vikram","Score":54.6,"Reasons":["Matches your 5-star rating on The Dark Knight (Action)","Preferred language: Hindi"],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1006","Name":"Drishyam","Score":51.52,"Reasons":["Matches your preferred genre (Thriller)","Preferred language: Hindi"],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1024","Name":"Knives Out","Score":50.15,"Reasons":["Matches your preferred genre (Thriller)","Preferred language: English"],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1005","Name":"Parasite","Score":44.44,"Reasons":["Matches your preferred genre (Thriller)"],"Movie":null},{"User_ID":"USR-DEMO01","Movie_ID":"MOV-1016","Name":"The Shawshank Redemption","Score":42.98,"Reasons":["Matches your interest in Drama","Preferred language: English","Matches recent search \"The\""],"Movie":null}]}],"Notifications":[]}
+{
+  "Recommendations": [
+    {
+      "User_ID": "USR-DEMO01",
+      "UpdatedAt": "2026-12-01T13:58:10Z",
+      "Items": [
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-1015",
+          "Name": "Dune: Part Two",
+          "Score": 46.17,
+          "CosineSimilarity": 0.2795,
+          "Reasons": [
+            "Matches your 5-star rating on Inception (Sci-Fi)",
+            "Preferred language: English",
+            "Saved in your watchlist"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-1001",
+          "Name": "Inception",
+          "Score": 44.48,
+          "CosineSimilarity": 0.6422,
+          "Reasons": [
+            "Matches your 5-star rating on Inception (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick Dune: Part Two"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-1003",
+          "Name": "The Dark Knight",
+          "Score": 43.62,
+          "CosineSimilarity": 0.6095,
+          "Reasons": [
+            "Matches your 5-star rating on The Dark Knight (Action)",
+            "Preferred language: English",
+            "Based on watching The Dark Knight"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-1022",
+          "Name": "Shutter Island",
+          "Score": 42.33,
+          "CosineSimilarity": 0.2416,
+          "Reasons": [
+            "Matches your favorite genre (Thriller)",
+            "Preferred language: English",
+            "Saved in your watchlist"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-1002",
+          "Name": "Interstellar",
+          "Score": 33.56,
+          "CosineSimilarity": 0.121,
+          "Reasons": [
+            "Matches your 5-star rating on Inception (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick Dune: Part Two"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-7510A0AA",
+          "Name": "The Dark Knight Rises",
+          "Score": 33.51,
+          "CosineSimilarity": 0.1654,
+          "Reasons": [
+            "Matches your 5-star rating on The Dark Knight (Action)",
+            "Preferred language: English",
+            "Based on watching The Dark Knight"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-1025",
+          "Name": "The Matrix",
+          "Score": 31.62,
+          "CosineSimilarity": 0.0957,
+          "Reasons": [
+            "Matches your 5-star rating on Inception (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick Dune: Part Two"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-1028",
+          "Name": "Tenet",
+          "Score": 31.24,
+          "CosineSimilarity": 0.1674,
+          "Reasons": [
+            "Matches your 5-star rating on Inception (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick Dune: Part Two"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-1026",
+          "Name": "Arrival",
+          "Score": 29.78,
+          "CosineSimilarity": 0.1172,
+          "Reasons": [
+            "Matches your 5-star rating on Inception (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick Dune: Part Two"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-1046",
+          "Name": "Everything Everywhere All at Once",
+          "Score": 29.69,
+          "CosineSimilarity": 0.1076,
+          "Reasons": [
+            "Matches your 5-star rating on Inception (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick Dune: Part Two"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-CD6FEBF7",
+          "Name": "Memento",
+          "Score": 29.51,
+          "CosineSimilarity": 0.1242,
+          "Reasons": [
+            "Matches your favorite genre (Thriller)",
+            "Preferred language: English",
+            "Themes align with watchlist pick Shutter Island"
+          ]
+        },
+        {
+          "User_ID": "USR-DEMO01",
+          "Movie_ID": "MOV-1027",
+          "Name": "The Prestige",
+          "Score": 28.93,
+          "CosineSimilarity": 0.0866,
+          "Reasons": [
+            "Matches your favorite genre (Thriller)",
+            "Preferred language: English",
+            "Themes align with watchlist pick Shutter Island"
+          ]
+        }
+      ]
+    },
+    {
+      "User_ID": "USR-1A83FF49",
+      "UpdatedAt": "2026-12-01T13:35:49Z",
+      "Items": [
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-1015",
+          "Name": "Dune: Part Two",
+          "Score": 66.16,
+          "CosineSimilarity": 0.587,
+          "Reasons": [
+            "Similar to your liked movie Dune: Part Two",
+            "Matches your 5-star rating on Blade Runner 2049 (Sci-Fi)",
+            "Preferred language: English",
+            "Saved in your watchlist"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-1025",
+          "Name": "The Matrix",
+          "Score": 49.45,
+          "CosineSimilarity": 0.3161,
+          "Reasons": [
+            "Similar to your liked movie Dune: Part Two",
+            "Matches your 5-star rating on Blade Runner 2049 (Sci-Fi)",
+            "Preferred language: English",
+            "Saved in your watchlist"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-1014",
+          "Name": "Blade Runner 2049",
+          "Score": 44.76,
+          "CosineSimilarity": 0.6825,
+          "Reasons": [
+            "Similar to your liked movie Dune: Part Two",
+            "Matches your 5-star rating on Blade Runner 2049 (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick The Matrix"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-1026",
+          "Name": "Arrival",
+          "Score": 34.95,
+          "CosineSimilarity": 0.1967,
+          "Reasons": [
+            "Similar to your liked movie Dune: Part Two",
+            "Matches your 5-star rating on Blade Runner 2049 (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick The Matrix"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-1046",
+          "Name": "Everything Everywhere All at Once",
+          "Score": 33.24,
+          "CosineSimilarity": 0.1621,
+          "Reasons": [
+            "Similar to your liked movie Dune: Part Two",
+            "Matches your 5-star rating on Blade Runner 2049 (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick The Matrix"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-1001",
+          "Name": "Inception",
+          "Score": 32.13,
+          "CosineSimilarity": 0.1137,
+          "Reasons": [
+            "Similar to your liked movie Dune: Part Two",
+            "Matches your 5-star rating on Blade Runner 2049 (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick The Matrix"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-1003",
+          "Name": "The Dark Knight",
+          "Score": 29.25,
+          "CosineSimilarity": 0.05,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-1028",
+          "Name": "Tenet",
+          "Score": 28.93,
+          "CosineSimilarity": 0.1319,
+          "Reasons": [
+            "Similar to your liked movie Dune: Part Two",
+            "Matches your 5-star rating on Blade Runner 2049 (Sci-Fi)",
+            "Preferred language: English",
+            "Themes align with watchlist pick The Matrix"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-1047",
+          "Name": "Spider-Man: Into the Spider-Verse",
+          "Score": 28.03,
+          "CosineSimilarity": 0.0479,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-EAC84766",
+          "Name": "The Lord of the Rings: The Fellowship of the Ring",
+          "Score": 27.77,
+          "CosineSimilarity": 0.0604,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-F02211BC",
+          "Name": "The Lord of the Rings: The Return of the King",
+          "Score": 27.73,
+          "CosineSimilarity": 0.057,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-1A83FF49",
+          "Movie_ID": "MOV-1012",
+          "Name": "Mad Max: Fury Road",
+          "Score": 27.31,
+          "CosineSimilarity": 0.0682,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        }
+      ]
+    },
+    {
+      "User_ID": "USR-DD1B3C0C",
+      "UpdatedAt": "2026-12-01T13:44:07Z",
+      "Items": [
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-1003",
+          "Name": "The Dark Knight",
+          "Score": 32.51,
+          "CosineSimilarity": 0.1002,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-1025",
+          "Name": "The Matrix",
+          "Score": 32.43,
+          "CosineSimilarity": 0.1082,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-1002",
+          "Name": "Interstellar",
+          "Score": 32.39,
+          "CosineSimilarity": 0.1029,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-F02211BC",
+          "Name": "The Lord of the Rings: The Return of the King",
+          "Score": 31.83,
+          "CosineSimilarity": 0.1202,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-EAC84766",
+          "Name": "The Lord of the Rings: The Fellowship of the Ring",
+          "Score": 31.66,
+          "CosineSimilarity": 0.1204,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-1015",
+          "Name": "Dune: Part Two",
+          "Score": 31.63,
+          "CosineSimilarity": 0.1097,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-1047",
+          "Name": "Spider-Man: Into the Spider-Verse",
+          "Score": 31.4,
+          "CosineSimilarity": 0.0997,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-1001",
+          "Name": "Inception",
+          "Score": 31.35,
+          "CosineSimilarity": 0.1018,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-416D8314",
+          "Name": "Gladiator",
+          "Score": 30.93,
+          "CosineSimilarity": 0.1349,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-7510A0AA",
+          "Name": "The Dark Knight Rises",
+          "Score": 30.7,
+          "CosineSimilarity": 0.1222,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-B31F6866",
+          "Name": "The Lord of the Rings: The Two Towers",
+          "Score": 30.51,
+          "CosineSimilarity": 0.1165,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-DD1B3C0C",
+          "Movie_ID": "MOV-1029",
+          "Name": "Top Gun: Maverick",
+          "Score": 29.97,
+          "CosineSimilarity": 0.098,
+          "Reasons": [
+            "Matches your favorite genre (Action)",
+            "Preferred language: English"
+          ]
+        }
+      ]
+    },
+    {
+      "User_ID": "USR-ADMIN1",
+      "UpdatedAt": "2026-12-01T13:45:04Z",
+      "Items": [
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-1025",
+          "Name": "The Matrix",
+          "Score": 33.83,
+          "CosineSimilarity": 0.1297,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-1002",
+          "Name": "Interstellar",
+          "Score": 33.72,
+          "CosineSimilarity": 0.1234,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-1015",
+          "Name": "Dune: Part Two",
+          "Score": 33.05,
+          "CosineSimilarity": 0.1315,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-60513A3E",
+          "Name": "The Godfather",
+          "Score": 32.85,
+          "CosineSimilarity": 0.1313,
+          "Reasons": [
+            "Matches your favorite genre (Thriller)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-1001",
+          "Name": "Inception",
+          "Score": 32.67,
+          "CosineSimilarity": 0.122,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-997011D7",
+          "Name": "Pulp Fiction",
+          "Score": 32.32,
+          "CosineSimilarity": 0.1202,
+          "Reasons": [
+            "Matches your favorite genre (Thriller)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-1046",
+          "Name": "Everything Everywhere All at Once",
+          "Score": 31.36,
+          "CosineSimilarity": 0.1332,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-1003",
+          "Name": "The Dark Knight",
+          "Score": 31.05,
+          "CosineSimilarity": 0.0778,
+          "Reasons": [
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-1026",
+          "Name": "Arrival",
+          "Score": 30.86,
+          "CosineSimilarity": 0.1339,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-CD6FEBF7",
+          "Name": "Memento",
+          "Score": 30.3,
+          "CosineSimilarity": 0.1363,
+          "Reasons": [
+            "Matches your favorite genre (Thriller)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-1014",
+          "Name": "Blade Runner 2049",
+          "Score": 30.2,
+          "CosineSimilarity": 0.1201,
+          "Reasons": [
+            "Matches your favorite genre (Sci-Fi)",
+            "Preferred language: English"
+          ]
+        },
+        {
+          "User_ID": "USR-ADMIN1",
+          "Movie_ID": "MOV-F02211BC",
+          "Name": "The Lord of the Rings: The Return of the King",
+          "Score": 30.08,
+          "CosineSimilarity": 0.0933,
+          "Reasons": [
+            "Preferred language: English"
+          ]
+        }
+      ]
+    }
+  ],
+  "Notifications": [
+    {
+      "Notif_ID": "NTF-955D5FE6",
+      "User_ID": "USR-1A83FF49",
+      "Type": "Recommendation",
+      "Title": "Updated Top Pick: Interstellar",
+      "Message": "Based on your recent activity, Interstellar (Sci-Fi) is now your #1 recommended movie.",
+      "Movie_ID": "MOV-1002",
+      "Read": false,
+      "CreatedAt": "2026-12-01T12:54:30Z"
+    },
+    {
+      "Notif_ID": "NTF-880FAC6D",
+      "User_ID": "USR-1A83FF49",
+      "Type": "Recommendation",
+      "Title": "Updated Top Pick: Spider-Man: Into the Spider-Verse",
+      "Message": "Based on your recent activity, Spider-Man: Into the Spider-Verse (Action) is now your #1 recommended movie.",
+      "Movie_ID": "MOV-1047",
+      "Read": false,
+      "CreatedAt": "2026-12-01T12:54:37Z"
+    },
+    {
+      "Notif_ID": "NTF-ED81AAF0",
+      "User_ID": "USR-1A83FF49",
+      "Type": "Recommendation",
+      "Title": "Updated Top Pick: The Matrix",
+      "Message": "Based on your recent activity, The Matrix (Sci-Fi) is now your #1 recommended movie.",
+      "Movie_ID": "MOV-1025",
+      "Read": false,
+      "CreatedAt": "2026-12-01T12:54:38Z"
+    },
+    {
+      "Notif_ID": "NTF-59604D9E",
+      "User_ID": "USR-1A83FF49",
+      "Type": "Recommendation",
+      "Title": "Updated Top Pick: Dune: Part Two",
+      "Message": "Based on your recent activity, Dune: Part Two (Sci-Fi) is now your #1 recommended movie.",
+      "Movie_ID": "MOV-1015",
+      "Read": false,
+      "CreatedAt": "2026-12-01T13:22:07Z"
+    },
+    {
+      "Notif_ID": "NTF-DCAB4B0B",
+      "User_ID": "USR-DEMO01",
+      "Type": "NewMovie",
+      "Title": "New Movie Added: Captain America: The First Avenger",
+      "Message": "Captain America: The First Avenger (Action, English) has been added and matches your preferences.",
+      "Movie_ID": "MOV-E6E49367",
+      "Read": false,
+      "CreatedAt": "2026-12-01T13:42:28Z"
+    },
+    {
+      "Notif_ID": "NTF-4E9E2CDD",
+      "User_ID": "USR-DEMO02",
+      "Type": "NewMovie",
+      "Title": "New Movie Added: Captain America: The First Avenger",
+      "Message": "Captain America: The First Avenger (Action, English) has been added and matches your preferences.",
+      "Movie_ID": "MOV-E6E49367",
+      "Read": false,
+      "CreatedAt": "2026-12-01T13:42:28Z"
+    },
+    {
+      "Notif_ID": "NTF-50C5A14C",
+      "User_ID": "USR-1A83FF49",
+      "Type": "NewMovie",
+      "Title": "New Movie Added: Captain America: The First Avenger",
+      "Message": "Captain America: The First Avenger (Action, English) has been added and matches your preferences.",
+      "Movie_ID": "MOV-E6E49367",
+      "Read": false,
+      "CreatedAt": "2026-12-01T13:42:28Z"
+    }
+  ]
+}

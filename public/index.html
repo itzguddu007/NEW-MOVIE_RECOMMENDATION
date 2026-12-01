@@ -4,21 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CineRec — Online Movie Recommendation System</title>
-  <link rel="stylesheet" href="/styles.css?v=4" />
+  <link rel="stylesheet" href="/styles.css?v=10" />
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand" id="brandHome" role="button" tabindex="0">
-        <span class="brand-mark">CR</span>
+      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="CineRec Home">
+        <span class="brand-mark" aria-hidden="true">CR</span>
         <span class="brand-name">CineRec</span>
       </div>
 
-      <nav class="nav-links" id="mainNav">
-        <button class="nav-btn active" data-view="discover">Home</button>
-        <button class="nav-btn" data-view="browse">Browse</button>
-        <button class="nav-btn auth-only hidden" data-view="library">My Library</button>
-        <button class="nav-btn admin-only hidden" data-view="admin">Admin</button>
+      <nav class="nav-links" id="mainNav" aria-label="Primary navigation">
+        <button class="nav-btn active non-admin-only" data-view="discover" type="button">Home</button>
+        <button class="nav-btn non-admin-only" data-view="browse" type="button">Browse</button>
+        <button class="nav-btn auth-only non-admin-only hidden" data-view="library" type="button">My Library</button>
+        <button class="nav-btn admin-only hidden" data-view="admin" type="button">Admin</button>
       </nav>
 
       <div class="topbar-actions">
@@ -27,11 +28,11 @@
         </button>
 
         <div class="notif-wrap auth-only hidden">
-          <button class="icon-btn" id="notifBellBtn" type="button" title="Notifications" aria-label="Notifications">
+          <button class="icon-btn" id="notifBellBtn" type="button" title="Notifications" aria-label="Notifications" aria-expanded="false" aria-controls="notifDrawer">
             <span aria-hidden="true">&#128276;</span>
             <span class="badge hidden" id="notifBadge">0</span>
           </button>
-          <div class="notif-drawer hidden" id="notifDrawer">
+          <div class="notif-drawer hidden" id="notifDrawer" role="region" aria-label="Notifications">
             <div class="notif-header">
               <strong>Notifications</strong>
               <button class="link-btn" id="markAllReadBtn" type="button">Mark all read</button>
@@ -46,46 +47,50 @@
         </div>
 
         <div id="userActions" class="user-menu-wrap hidden">
-          <button class="user-chip" id="userMenuBtn" type="button">
-            <span class="user-avatar" id="headerUserAvatar">U</span>
+          <button class="user-chip" id="userMenuBtn" type="button" aria-expanded="false" aria-controls="userDropdown">
+            <span class="user-avatar" id="headerUserAvatar" aria-hidden="true">U</span>
             <span class="user-name" id="headerUserName">User</span>
           </button>
-          <div class="user-dropdown hidden" id="userDropdown">
+          <div class="user-dropdown hidden" id="userDropdown" role="menu">
             <div class="user-dropdown-head">
               <strong id="dropdownUserName">User</strong>
               <span class="muted" id="dropdownUserRole">Member</span>
             </div>
-            <button class="dropdown-item" id="goProfileBtn" type="button">Profile &amp; Preferences</button>
-            <button class="dropdown-item danger-text" id="logoutBtn" type="button">Log Out</button>
+            <button class="dropdown-item" id="goProfileBtn" type="button" role="menuitem">Profile &amp; Preferences</button>
+            <button class="dropdown-item danger-text" id="logoutBtn" type="button" role="menuitem">Log Out</button>
           </div>
         </div>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" id="mainContent" tabindex="-1">
     <!-- HOME VIEW -->
-    <section id="view-discover" class="view active">
+    <section id="view-discover" class="view active" aria-label="Home discovery">
       <div class="hero-card">
         <div class="hero-top">
           <div>
             <h1 id="heroTitle">Find your next favorite movie.</h1>
-            <p class="hero-sub" id="heroSubtitle">Search our catalog or explore personalized picks based on what you watch and love.</p>
+            <p class="hero-sub" id="heroSubtitle">Search our catalog by title or plot theme, or explore personalized picks based on what you watch and love.</p>
           </div>
           <div class="hero-guest-cta" id="heroGuestCta">
             <button class="btn btn-primary" id="heroRegisterBtn" type="button">Get Started Free</button>
           </div>
         </div>
 
-        <form class="quick-search" id="heroSearchForm">
-          <input type="text" id="heroSearchInput" class="input" placeholder="Search for a movie, director, or actor..." />
+        <form class="quick-search" id="heroSearchForm" role="search">
+          <label class="sr-only" for="heroSearchInput">Search movies</label>
+          <input type="text" id="heroSearchInput" class="input" placeholder="Search for a movie, plot theme (e.g., dream heist), director, or actor..." />
           <button type="submit" class="btn btn-primary">Search</button>
         </form>
       </div>
 
       <div id="personalizedSection" class="section-block hidden">
         <div class="section-head">
-          <h2>Recommended For You</h2>
+          <div>
+            <h2>Recommended For You</h2>
+            <p class="muted similarity-disclaimer" id="personalizedFeedbackNote">Personalized from your likes, watchlist, ratings, viewing history, and searches. Match % reflects text &amp; metadata similarity, not predicted enjoyment.</p>
+          </div>
           <button class="link-btn" id="refreshRecsBtn" type="button">Refresh picks</button>
         </div>
         <div class="movie-grid" id="personalizedGrid"></div>
@@ -109,18 +114,19 @@
     </section>
 
     <!-- BROWSE & SEARCH VIEW -->
-    <section id="view-browse" class="view">
+    <section id="view-browse" class="view" aria-label="Browse and filter movies">
       <div class="section-head">
         <div>
           <h2>Browse Movies</h2>
-          <p class="muted" id="searchResultsMeta">Explore all movies</p>
+          <p class="muted" id="searchResultsMeta" aria-live="polite">Explore all movies</p>
         </div>
-        <button class="btn btn-ghost btn-sm" id="toggleFiltersBtn" type="button">Filters</button>
+        <button class="btn btn-ghost btn-sm" id="toggleFiltersBtn" type="button" aria-expanded="false" aria-controls="extraFiltersRow">Filters</button>
       </div>
 
-      <form class="panel search-simple" id="searchForm">
+      <form class="panel search-simple" id="searchForm" role="search">
         <div class="search-main-row">
-          <input type="text" id="searchQuery" class="input" placeholder="Search by movie title, director, or cast..." />
+          <label class="sr-only" for="searchQuery">Search movies</label>
+          <input type="text" id="searchQuery" class="input" placeholder="Search by movie title, plot theme, director, or cast..." />
           <button type="submit" class="btn btn-primary">Search</button>
           <button type="button" class="btn btn-ghost" id="resetSearchBtn">Clear</button>
         </div>
@@ -128,25 +134,39 @@
         <div class="chip-group" id="browseGenrePills"></div>
 
         <div class="extra-filters hidden" id="extraFiltersRow">
-          <select id="searchLanguage" class="input">
+          <select id="searchLanguage" class="input" aria-label="Filter by language">
             <option value="">All Languages</option>
           </select>
-          <select id="searchYear" class="input">
+          <select id="searchDecade" class="input" aria-label="Filter by decade">
+            <option value="">All Decades</option>
+          </select>
+          <select id="searchYear" class="input" aria-label="Filter by release year">
             <option value="">All Years</option>
           </select>
-          <select id="searchMinRating" class="input">
+          <select id="searchDuration" class="input" aria-label="Filter by runtime">
+            <option value="">Any Runtime</option>
+            <option value="short">Short (&lt; 100 min)</option>
+            <option value="standard">Standard (100–140 min)</option>
+            <option value="long">Long (&gt; 140 min)</option>
+          </select>
+          <select id="searchMinRating" class="input" aria-label="Filter by minimum rating">
             <option value="">Any Rating</option>
             <option value="4.5">4.5+ Stars</option>
             <option value="4.0">4.0+ Stars</option>
             <option value="3.5">3.5+ Stars</option>
             <option value="3.0">3.0+ Stars</option>
           </select>
-          <select id="searchSort" class="input">
+          <select id="searchSort" class="input" aria-label="Sort results">
             <option value="popular">Sort: Popular</option>
+            <option value="relevance">Sort: Best Match</option>
             <option value="rating">Sort: Top Rated</option>
             <option value="year">Sort: Newest</option>
             <option value="name">Sort: A to Z</option>
           </select>
+          <label class="check-row auth-only hidden" for="searchHideWatched">
+            <input type="checkbox" id="searchHideWatched" />
+            <span>Hide watched</span>
+          </label>
         </div>
       </form>
 
@@ -371,34 +391,34 @@
   </main>
 
   <!-- MOVIE DETAILS MODAL -->
-  <div class="modal hidden" id="movieModal">
+  <div class="modal hidden" id="movieModal" role="dialog" aria-modal="true" aria-label="Movie details">
     <div class="modal-backdrop" data-close="movieModal"></div>
     <div class="modal-dialog modal-lg">
-      <button class="modal-close" data-close="movieModal" type="button">&times;</button>
+      <button class="modal-close" data-close="movieModal" type="button" aria-label="Close movie details">&times;</button>
       <div id="movieModalBody"></div>
     </div>
   </div>
 
   <!-- AUTH MODAL -->
-  <div class="modal hidden" id="authModal">
+  <div class="modal hidden" id="authModal" role="dialog" aria-modal="true" aria-label="Account authentication">
     <div class="modal-backdrop" data-close="authModal"></div>
     <div class="modal-dialog">
-      <button class="modal-close" data-close="authModal" type="button">&times;</button>
-      <div class="auth-tabs" id="authModeTabs">
-        <button class="auth-tab active" data-authmode="login" type="button">Sign In</button>
-        <button class="auth-tab" data-authmode="register" type="button">Sign Up</button>
-        <button class="auth-tab" data-authmode="admin" type="button">Admin</button>
-        <button class="auth-tab" data-authmode="reset" type="button">Reset Password</button>
+      <button class="modal-close" data-close="authModal" type="button" aria-label="Close authentication modal">&times;</button>
+      <div class="auth-tabs" id="authModeTabs" role="tablist">
+        <button class="auth-tab active" data-authmode="login" type="button" role="tab">Sign In</button>
+        <button class="auth-tab" data-authmode="register" type="button" role="tab">Sign Up</button>
+        <button class="auth-tab" data-authmode="admin" type="button" role="tab">Admin</button>
+        <button class="auth-tab" data-authmode="reset" type="button" role="tab">Reset Password</button>
       </div>
       <div id="authModalBody"></div>
     </div>
   </div>
 
   <!-- ADMIN MOVIE FORM MODAL -->
-  <div class="modal hidden" id="adminMovieModal">
+  <div class="modal hidden" id="adminMovieModal" role="dialog" aria-modal="true" aria-labelledby="adminMovieModalTitle">
     <div class="modal-backdrop" data-close="adminMovieModal"></div>
     <div class="modal-dialog">
-      <button class="modal-close" data-close="adminMovieModal" type="button">&times;</button>
+      <button class="modal-close" data-close="adminMovieModal" type="button" aria-label="Close movie form">&times;</button>
       <h3 id="adminMovieModalTitle">Add Movie</h3>
       <form id="adminMovieForm" class="form-stack">
         <input type="hidden" id="amId" />
@@ -455,7 +475,7 @@
     </div>
   </div>
 
-  <div class="toast-container" id="toastContainer"></div>
-  <script src="/app.js?v=4"></script>
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+  <script src="/app.js?v=10"></script>
 </body>
 </html>

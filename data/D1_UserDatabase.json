@@ -1,1 +1,121 @@
-﻿[{"User_ID":"USR-ADMIN1","Name":"System Administrator","Email":"admin@cinerec.local","PasswordHash":"A9pL6G8ynPqdAJXwiSqsi6HWVym6Ps7EQ8OSPDF3lHw=","Salt":"Uskr+nXXfCwgcrOXC/p6Yg==","DateOfBirth":"1990-01-15","PreferredGenres":["Sci-Fi","Thriller"],"PreferredLanguages":["English","Hindi"],"NotificationPrefs":{"NewMovieAlerts":true,"RecommendationAlerts":true},"Role":"Admin","Active":true,"CreatedAt":"2026-11-29T06:30:29Z"},{"User_ID":"USR-DEMO01","Name":"Swarnava Dutta","Email":"swarnava@cinerec.local","PasswordHash":"Tn6SDA2RBd5PZiumw+FcLfe35jKU4wvgz/znsGTC1sE=","Salt":"KVdKkk6eCnotw5W34sx2bw==","DateOfBirth":"2004-06-12","PreferredGenres":["Sci-Fi","Thriller","Action"],"PreferredLanguages":["English","Hindi"],"NotificationPrefs":{"NewMovieAlerts":true,"RecommendationAlerts":true},"Role":"User","Active":true,"CreatedAt":"2026-11-29T06:30:29Z"},{"User_ID":"USR-DEMO02","Name":"Ananya Sen","Email":"ananya@cinerec.local","PasswordHash":"hRfj6xz1caxSCeS2eSQ8861+fwOrr2wyfxw1GU9x0G8=","Salt":"F2kkVsrkeAx9goYF8gdtYA==","DateOfBirth":"2003-09-24","PreferredGenres":["Drama","Romance","Comedy"],"PreferredLanguages":["Hindi","English"],"NotificationPrefs":{"NewMovieAlerts":true,"RecommendationAlerts":true},"Role":"User","Active":true,"CreatedAt":"2026-11-29T06:30:29Z"}]
+[
+  {
+    "User_ID": "USR-ADMIN1",
+    "Name": "System Administrator",
+    "Email": "admin@cinerec.local",
+    "PasswordHash": "A9pL6G8ynPqdAJXwiSqsi6HWVym6Ps7EQ8OSPDF3lHw=",
+    "Salt": "Uskr+nXXfCwgcrOXC/p6Yg==",
+    "DateOfBirth": "1990-01-15",
+    "PreferredGenres": [
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "PreferredLanguages": [
+      "English",
+      "Hindi"
+    ],
+    "NotificationPrefs": {
+      "NewMovieAlerts": true,
+      "RecommendationAlerts": true
+    },
+    "Role": "Admin",
+    "Active": true,
+    "CreatedAt": "2026-11-29T06:30:29Z"
+  },
+  {
+    "User_ID": "USR-DEMO01",
+    "Name": "Swarnava Dutta",
+    "Email": "swarnava@cinerec.local",
+    "PasswordHash": "Tn6SDA2RBd5PZiumw+FcLfe35jKU4wvgz/znsGTC1sE=",
+    "Salt": "KVdKkk6eCnotw5W34sx2bw==",
+    "DateOfBirth": "2004-06-12",
+    "PreferredGenres": [
+      "Sci-Fi",
+      "Thriller",
+      "Action"
+    ],
+    "PreferredLanguages": [
+      "English",
+      "Hindi"
+    ],
+    "NotificationPrefs": {
+      "NewMovieAlerts": true,
+      "RecommendationAlerts": true
+    },
+    "Role": "User",
+    "Active": true,
+    "CreatedAt": "2026-11-29T06:30:29Z"
+  },
+  {
+    "User_ID": "USR-DEMO02",
+    "Name": "Ananya Sen",
+    "Email": "ananya@cinerec.local",
+    "PasswordHash": "hRfj6xz1caxSCeS2eSQ8861+fwOrr2wyfxw1GU9x0G8=",
+    "Salt": "F2kkVsrkeAx9goYF8gdtYA==",
+    "DateOfBirth": "2003-09-24",
+    "PreferredGenres": [
+      "Drama",
+      "Romance",
+      "Comedy"
+    ],
+    "PreferredLanguages": [
+      "Hindi",
+      "English"
+    ],
+    "NotificationPrefs": {
+      "NewMovieAlerts": true,
+      "RecommendationAlerts": true
+    },
+    "Role": "User",
+    "Active": true,
+    "CreatedAt": "2026-11-29T06:30:29Z"
+  },
+  {
+    "User_ID": "USR-1A83FF49",
+    "Name": "Swarnava Dutta",
+    "Email": "swarnava.dutta68@gmail.com",
+    "Salt": "75f7346c2dd31f0ab63e30095595c0bb",
+    "PasswordHash": "283abedcf181d9aa6eeca1551d9c295fe0c44f9e3244f61c59577724ed6eb804",
+    "DateOfBirth": "2005-12-22",
+    "PreferredGenres": [
+      "Action",
+      "Drama",
+      "Romance",
+      "Sci-Fi"
+    ],
+    "PreferredLanguages": [
+      "English"
+    ],
+    "NotificationPrefs": {
+      "NewMovieAlerts": true,
+      "RecommendationAlerts": true
+    },
+    "Role": "User",
+    "Active": true,
+    "CreatedAt": "2026-12-01T12:54:09Z"
+  },
+  {
+    "User_ID": "USR-DD1B3C0C",
+    "Name": "user 25",
+    "Email": "user25@gmail.com",
+    "Salt": "96aa753f5d02e9b224dc6f53bef354ec",
+    "PasswordHash": "548bf694dc049c609d26c4f0a57e28daef3a7f7d55aa0f0c6ebf5a9c22df8e0b",
+    "DateOfBirth": "1998-01-10",
+    "PreferredGenres": [
+      "Action",
+      "Comedy",
+      "Drama",
+      "Sci-Fi"
+    ],
+    "PreferredLanguages": [
+      "English"
+    ],
+    "NotificationPrefs": {
+      "NewMovieAlerts": true,
+      "RecommendationAlerts": true
+    },
+    "Role": "User",
+    "Active": true,
+    "CreatedAt": "2026-12-01T13:44:07Z"
+  }
+]
